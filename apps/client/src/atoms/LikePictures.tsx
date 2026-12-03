@@ -1,4 +1,4 @@
-import { Image } from "semantic-ui-react";
+import { Image } from "../components/ui/layout";
 import { getPictureURL } from "../util/profilePictureDictionary";
 
 export function LikePictures({ post }) {

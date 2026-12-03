@@ -1,6 +1,6 @@
 import { useMutation } from "@apollo/client/react";
 
-import { Button, Form } from "semantic-ui-react";
+import { Button, Form } from "./ui/controls";
 import { useTranslation } from "react-i18next";
 
 import { CREATE_COMMENT_MUTATION } from "../util/GraphQL";
@@ -39,6 +39,7 @@ export default function NewComment({ id }) {
 
         <Form.Field>
           <Form.TextArea
+            aria-label={t("newComment.placeholder")}
             placeholder={t("newComment.placeholder")}
             name="body"
             onChange={onChange}
@@ -48,11 +49,13 @@ export default function NewComment({ id }) {
         </Form.Field>
 
         <Button
-          content={t("actions.addComment")}
+          type="submit"
           labelPosition="left"
           icon="edit"
           color="purple"
-        />
+        >
+          {t("actions.addComment")}
+        </Button>
       </Form>
     </>
   );

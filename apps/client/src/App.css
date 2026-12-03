@@ -101,3 +101,127 @@ a.logo:visited {
     background-position: 0% 50%;
   }
 }
+
+/* UI SDK supplies behavior; these rules fit its unstyled parts to Hi World. */
+.hiworld-profile-trigger,
+.hiworld-post-avatar,
+.hiworld-avatar-choice {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hiworld-post-avatar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}
+
+.hiworld-post-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.hiworld-avatar-choice {
+  border-radius: 50%;
+  max-width: 100%;
+}
+
+.ui.selection.dropdown.hiworld-language-trigger {
+  color: rgba(0, 0, 0, .87);
+  text-align: left;
+  font: inherit;
+}
+
+.ui.selection.dropdown.hiworld-language-trigger.compact {
+  min-width: 0;
+}
+
+.hiworld-language-options {
+  min-width: var(--anchor-width, 9rem);
+  max-height: var(--available-height, 20rem);
+  overflow-y: auto;
+  border: 1px solid #96c8da;
+  border-radius: .28571429rem;
+  background: white;
+  box-shadow: 0 2px 3px 0 rgba(34, 36, 38, .15);
+  z-index: 100;
+}
+
+.hiworld-language-option {
+  padding: .78571429rem 1.14285714rem;
+  cursor: pointer;
+  color: rgba(0, 0, 0, .87);
+}
+
+.hiworld-language-option[data-highlighted] { background: rgba(0, 0, 0, .05); }
+.hiworld-language-option[aria-selected="true"] { font-weight: 700; }
+
+.hiworld-tooltip {
+  background: #1b1c1d;
+  color: white;
+  border-radius: .28571429rem;
+  padding: .6em .8em;
+  z-index: 110;
+}
+
+.hiworld-tooltip-arrow { color: #1b1c1d; }
+
+.hiworld-profile-backdrop,
+.hiworld-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .85);
+}
+
+.hiworld-profile-backdrop {
+  background: rgba(0, 0, 0, .1);
+  backdrop-filter: blur(5px);
+}
+
+.hiworld-profile-dialog,
+.ui.modal.hiworld-confirm {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+.ui.modal.hiworld-confirm { width: min(450px, calc(100vw - 2rem)); }
+
+.hiworld-profile-dialog .hiworld-profile-close {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+}
+
+.hiworld-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hiworld-post-avatar:focus-visible,
+.hiworld-avatar-choice:focus-visible,
+.hiworld-profile-trigger:focus-visible,
+.hiworld-language-trigger:focus-visible,
+.ui.button:focus-visible {
+  outline: 2px solid #9627ba;
+  outline-offset: 2px;
+}

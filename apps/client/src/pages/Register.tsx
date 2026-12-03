@@ -1,4 +1,5 @@
-import { Form, Grid, Button } from "semantic-ui-react";
+import { Button, Form } from "../components/ui/controls";
+import { Grid } from "../components/ui/layout";
 import { useState, useContext } from "react";
 import { useMutation } from "@apollo/client/react";
 import { useNavigate } from "react-router-dom";
@@ -116,7 +117,7 @@ function Register() {
           />
         </div>
 
-        <ProfilePictureSelector values={values} />
+        <ProfilePictureSelector value={values.profilePicture} onChange={(value) => onChange({ target: { name: "profilePicture", value } })} />
         <Grid.Row
           style={{
             display: "grid",

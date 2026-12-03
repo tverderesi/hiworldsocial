@@ -48,7 +48,7 @@ describe('Register page', () => {
                 email: 'alice@example.com',
                 password: 'Password1!',
                 confirmPassword: 'Password1!',
-                profilePicture: 'ade',
+                profilePicture: 'chris',
               },
             },
           },
@@ -59,7 +59,7 @@ describe('Register page', () => {
                 username: 'alice',
                 email: 'alice@example.com',
                 createdAt: '2026-04-23T00:00:00.000Z',
-                profilePicture: 'ade',
+                profilePicture: 'chris',
                 preferredLanguage: null,
                 token: 'signed-token',
                 __typename: 'User',
@@ -75,6 +75,10 @@ describe('Register page', () => {
     await user.type(screen.getByPlaceholderText('E-mail'), 'alice@example.com');
     await user.type(screen.getByPlaceholderText('Password'), 'Password1!');
     await user.type(screen.getByPlaceholderText('Confirm Password'), 'Password1!');
+    const avatar = screen.getByRole('button', { name: 'chris' });
+    avatar.focus();
+    await user.keyboard('[Space]');
+    expect(avatar).toHaveAttribute('aria-pressed', 'true');
     await user.click(screen.getByRole('button', { name: 'Register' }));
 
     await waitFor(() => {

@@ -1,4 +1,5 @@
-import { Card, Image } from "semantic-ui-react";
+import { Card } from "./ui/layout";
+import { Button as SdkButton } from "@ui-sdk/react/button";
 import moment from "moment";
 import { Link } from "react-router-dom";
 import { useContext } from "react";
@@ -39,30 +40,14 @@ export default function Post({
           />
         )}
         <Card.Content>
-          <Image
-            floated="right"
-            size="mini"
-            src={getPictureURL(profilePicture)}
-            style={{
-              borderRadius: "50%",
-              height: "50px",
-              width: "50px",
-              position: "absolute",
-              right: "8px",
-              top: "8px",
-              zIndex: "1",
-            }}
-            rounded
-            onClick={(e) => {
-              e.preventDefault();
-              setShowProfile(true);
-            }}
-          />
+          <SdkButton className="hiworld-post-avatar" aria-label={username} onClick={() => setShowProfile(true)}>
+            <img src={getPictureURL(profilePicture)} alt="" />
+          </SdkButton>
 
           <Card.Header>{username}</Card.Header>
-          <Card.Meta as={Link} to={`/posts/${id}`}>
+          <Link className="meta" to={`/posts/${id}`}>
             {moment(createdAt).fromNow()}
-          </Card.Meta>
+          </Link>
           <Card.Description>{body}</Card.Description>
         </Card.Content>
         <Card.Content

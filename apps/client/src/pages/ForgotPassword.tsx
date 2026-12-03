@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation } from "@apollo/client/react";
-import { Button, Form, Message } from "semantic-ui-react";
+import { Button, Form } from "../components/ui/controls";
+import { Message } from "../components/ui/layout";
 import { useTranslation } from "react-i18next";
 
 import { REQUEST_PASSWORD_RESET } from "../util/GraphQL";
