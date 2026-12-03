@@ -1,5 +1,5 @@
 import { GraphQLResolveInfo } from 'graphql';
-import { PostDocument, UserResolverResult, GraphQLContext } from '../types';
+import { PostDocument, PostComment, UserResolverResult, GraphQLContext } from '../types';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
@@ -22,6 +22,8 @@ export type Comment = {
   body: Scalars['String']['output'];
   createdAt: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  /** Stable account ID, or null when legacy ownership is unverified. */
+  ownerId?: Maybe<Scalars['ID']['output']>;
   profilePicture: Scalars['String']['output'];
   username: Scalars['String']['output'];
 };
@@ -125,6 +127,8 @@ export type Post = {
   id: Scalars['ID']['output'];
   likeCount: Scalars['Int']['output'];
   likes: Array<Maybe<Like>>;
+  /** Stable account ID, or null when legacy ownership is unverified. */
+  ownerId?: Maybe<Scalars['ID']['output']>;
   profilePicture: Scalars['String']['output'];
   username: Scalars['String']['output'];
 };
@@ -134,6 +138,7 @@ export type Query = {
   getPost?: Maybe<Post>;
   getPosts?: Maybe<Array<Maybe<Post>>>;
   getUser?: Maybe<User>;
+  getUserById?: Maybe<User>;
   getUsers?: Maybe<Array<Maybe<User>>>;
   me?: Maybe<User>;
 };
@@ -146,6 +151,11 @@ export type QueryGetPostArgs = {
 
 export type QueryGetUserArgs = {
   username: Scalars['String']['input'];
+};
+
+
+export type QueryGetUserByIdArgs = {
+  id: Scalars['ID']['input'];
 };
 
 export type RegisterInput = {
@@ -170,7 +180,8 @@ export type UpdateProfileInput = {
 export type User = {
   __typename?: 'User';
   createdAt: Scalars['String']['output'];
-  email: Scalars['String']['output'];
+  /** Private email (available only to the account owner). */
+  email?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   preferredLanguage?: Maybe<Scalars['String']['output']>;
   profilePicture: Scalars['String']['output'];
@@ -252,7 +263,7 @@ export type DirectiveResolverFn<TResult = Record<PropertyKey, never>, TParent = 
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = {
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
-  Comment: ResolverTypeWrapper<Comment>;
+  Comment: ResolverTypeWrapper<PostComment>;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
   Like: ResolverTypeWrapper<Like>;
@@ -269,7 +280,7 @@ export type ResolversTypes = {
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = {
   Boolean: Scalars['Boolean']['output'];
-  Comment: Comment;
+  Comment: PostComment;
   ID: Scalars['ID']['output'];
   Int: Scalars['Int']['output'];
   Like: Like;
@@ -287,6 +298,7 @@ export type CommentResolvers<ContextType = GraphQLContext, ParentType extends Re
   body?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  ownerId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   profilePicture?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   username?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
@@ -326,6 +338,7 @@ export type PostResolvers<ContextType = GraphQLContext, ParentType extends Resol
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   likeCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   likes?: Resolver<Array<Maybe<ResolversTypes['Like']>>, ParentType, ContextType>;
+  ownerId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   profilePicture?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   username?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
@@ -334,13 +347,14 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   getPost?: Resolver<Maybe<ResolversTypes['Post']>, ParentType, ContextType, RequireFields<QueryGetPostArgs, 'postId'>>;
   getPosts?: Resolver<Maybe<Array<Maybe<ResolversTypes['Post']>>>, ParentType, ContextType>;
   getUser?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType, RequireFields<QueryGetUserArgs, 'username'>>;
+  getUserById?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType, RequireFields<QueryGetUserByIdArgs, 'id'>>;
   getUsers?: Resolver<Maybe<Array<Maybe<ResolversTypes['User']>>>, ParentType, ContextType>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
 };
 
 export type UserResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = {
   createdAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  email?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   preferredLanguage?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   profilePicture?: Resolver<ResolversTypes['String'], ParentType, ContextType>;

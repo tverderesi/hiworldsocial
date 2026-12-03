@@ -1,16 +1,17 @@
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
 import "dotenv/config";
+import { isObjectIdOrHexString } from "mongoose";
 
 import {
   generateToken,
-  toPublicUser,
+  toAccountUser,
 } from "../../lib/auth";
 import { createUserInputError } from "../../lib/graphqlErrors";
 import { sendEmail } from "../../lib/email";
 import { checkRateLimit } from "../../lib/rateLimit";
 import User from "../../models/User";
-import type { GraphQLContext } from "../../types";
+import type { GraphQLContext, UserDocument, UserResolverResult } from "../../types";
 import {
   validateEmail,
   validateLoginInput,
@@ -122,6 +123,30 @@ function toError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error));
 }
 
+const PROFILE_FIELDS = "username email createdAt profilePicture preferredLanguage";
+
+function getViewerId(context: GraphQLContext): string | null {
+  try {
+    return checkAuth(context).id;
+  } catch {
+    return null;
+  }
+}
+
+function toProfile(user: UserDocument, viewerId: string | null): UserResolverResult {
+  const { id, username, createdAt, profilePicture, preferredLanguage, email } =
+    toAccountUser(user);
+  const isSelf = viewerId !== null && id === viewerId;
+  return {
+    id,
+    username,
+    createdAt,
+    profilePicture,
+    email: isSelf ? email : null,
+    preferredLanguage: isSelf ? preferredLanguage : null,
+  };
+}
+
 const usersResolvers = {
   Mutation: {
     async login(
@@ -149,7 +174,7 @@ const usersResolvers = {
 
       const token = generateToken(user);
 
-      return { ...toPublicUser(user), token };
+      return { ...toAccountUser(user), token };
     },
 
     logout() {
@@ -337,14 +362,13 @@ const usersResolvers = {
       const res = await newUser.save();
       const token = generateToken(res);
 
-      return { ...toPublicUser(res), token };
+      return { ...toAccountUser(res), token };
     },
 
     async updateUser(
       _: unknown,
       {
         updateProfileInput: {
-          oldUsername,
           newUsername,
           email,
           oldPassword,
@@ -353,9 +377,11 @@ const usersResolvers = {
           profilePicture,
           preferredLanguage,
         },
-      }: UpdateProfileArgs
+      }: UpdateProfileArgs,
+      context: GraphQLContext
     ) {
-      const user = await User.findOne({ username: oldUsername });
+      const { id } = checkAuth(context);
+      const user = await User.findById(id);
 
       if (!user) {
         throw createUserInputError("User not found.", {
@@ -385,7 +411,7 @@ const usersResolvers = {
 
         const existingUser = await User.findOne({ username: newUsername });
 
-        if (existingUser && existingUser.email !== email) {
+        if (existingUser && existingUser.id !== user.id) {
           throw createUserInputError("Username is taken.", {
             errors: {
               username: "Username is taken.",
@@ -405,7 +431,7 @@ const usersResolvers = {
 
         const existingEmail = await User.findOne({ email });
 
-        if (existingEmail && existingEmail.username !== user.username) {
+        if (existingEmail && existingEmail.id !== user.id) {
           throw createUserInputError("Email is already registered.", {
             errors: {
               email: "This email is already registered to another account.",
@@ -461,7 +487,7 @@ const usersResolvers = {
       const res = await user.save();
       const token = generateToken(res);
 
-      return { ...toPublicUser(res), token };
+      return { ...toAccountUser(res), token };
     },
 
     async updatePreferredLanguage(
@@ -477,8 +503,8 @@ const usersResolvers = {
         });
       }
 
-      const { username } = checkAuth(context);
-      const user = await User.findOne({ username });
+      const { id } = checkAuth(context);
+      const user = await User.findById(id);
 
       if (!user) {
         throw createUserInputError("User not found.", {
@@ -491,46 +517,35 @@ const usersResolvers = {
       user.preferredLanguage = preferredLanguage;
       const res = await user.save();
 
-      return toPublicUser(res);
+      return toAccountUser(res);
     },
   },
 
   Query: {
-    async getUser(_: unknown, { username }: UserArgs) {
-      try {
-        const user = await User.findOne({ username });
-
-        if (!user) {
-          throw new Error("User not found");
-        }
-
-        return user;
-      } catch (error) {
-        throw toError(error);
-      }
+    async getUser(_: unknown, { username }: UserArgs, context: GraphQLContext) {
+      const user = await User.findOne({ username }, PROFILE_FIELDS);
+      return user ? toProfile(user, getViewerId(context)) : null;
     },
 
-    async getUsers() {
-      try {
-        return await User.find();
-      } catch (error) {
-        throw toError(error);
-      }
+    async getUserById(_: unknown, { id }: { id: string }, context: GraphQLContext) {
+      if (!isObjectIdOrHexString(id)) return null;
+
+      const user = await User.findById(id, PROFILE_FIELDS);
+      return user ? toProfile(user, getViewerId(context)) : null;
+    },
+
+    async getUsers(_: unknown, __: unknown, context: GraphQLContext) {
+      const viewerId = getViewerId(context);
+      const users = await User.find({}, PROFILE_FIELDS);
+      return users.map((user) => toProfile(user, viewerId));
     },
 
     async me(_: unknown, __: unknown, context: GraphQLContext) {
-      try {
-        const { username } = checkAuth(context);
-        const user = await User.findOne({ username });
+      const id = getViewerId(context);
+      if (!id) return null;
 
-        if (!user) {
-          return null;
-        }
-
-        return toPublicUser(user);
-      } catch {
-        return null;
-      }
+      const user = await User.findById(id);
+      return user ? toAccountUser(user) : null;
     },
   },
 };

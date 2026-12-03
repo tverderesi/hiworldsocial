@@ -6,8 +6,13 @@ import usersResolvers from "./users";
 
 const resolvers: Resolvers = {
   Post: {
+    ownerId: (parent) => parent.user?.toString() ?? null,
     likeCount: (parent: PostDocument) => parent.likes.length,
     commentCount: (parent: PostDocument) => parent.comments.length,
+  },
+
+  Comment: {
+    ownerId: (parent) => parent.user?.toString() ?? null,
   },
 
   Query: {

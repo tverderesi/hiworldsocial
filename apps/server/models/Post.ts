@@ -13,6 +13,7 @@ const postSchema = new Schema<PostShape>({
       createdAt: String,
       username: String,
       profilePicture: String,
+      user: Schema.Types.ObjectId,
     },
   ],
   likes: [{ username: String, createdAt: String, profilePicture: String }],
