@@ -1,5 +1,6 @@
 import { useMutation } from '@apollo/client/react';
-import { Button, Form, Card } from 'semantic-ui-react';
+import { Button, Form } from "./ui/controls";
+import { Card } from "./ui/layout";
 import { useTranslation } from 'react-i18next';
 
 import { CREATE_POST_MUTATION, FETCH_POSTS_QUERY } from '../util/GraphQL';
@@ -39,7 +40,7 @@ export default function NewPost() {
           fluid
           style={{ height: '100%' }}
         >
-          <Card.Content color='black'>
+          <Card.Content>
             <Card.Header>
               <h3>{t("newPost.title")}</h3>
               {error && (
@@ -59,12 +60,13 @@ export default function NewPost() {
             <Card.Description style={{ marginTop: '1rem' }}>
               <Form.Field>
                 <Form.TextArea
+                  aria-label={t("newPost.placeholder")}
                   placeholder={t("newPost.placeholder")}
                   name='body'
                   onChange={onChange}
                   value={values.body}
                   maxLength={MAX_POST_BODY_LENGTH}
-                  error={error ? true : false}
+                  error={Boolean(error)}
                 />
                 <div
                   style={{

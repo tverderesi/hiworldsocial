@@ -1,6 +1,6 @@
 import { useQuery } from "@apollo/client/react";
 import { useContext } from "react";
-import { Card, Container, Grid, Transition } from "semantic-ui-react";
+import { Card, Container, Grid } from "../components/ui/layout";
 import { useTranslation } from "react-i18next";
 import Ad from "../components/Ad";
 import NewPost from "../components/NewPost";
@@ -35,7 +35,7 @@ function Home() {
                   display: "flex",
                   flexDirection: "row",
                   height: "100%",
-                  justiyContent: "center",
+                  justifyContent: "center",
                   alignItems: "center",
                   marginLeft: "auto",
                   marginRight: "auto",
@@ -61,11 +61,9 @@ function Home() {
           ) : (
             posts &&
             posts.map((post: any) => (
-              <Transition.Group key={post.id}>
-                <Grid.Column style={{ marginBottom: "2rem" }} key={post.id}>
-                  <Post post={post} />
-                </Grid.Column>
-              </Transition.Group>
+              <Grid.Column style={{ marginBottom: "2rem" }} key={post.id}>
+                <Post post={post} />
+              </Grid.Column>
             ))
           )}
         </Grid.Row>

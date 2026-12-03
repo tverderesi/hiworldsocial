@@ -1,5 +1,6 @@
 {
   "actions": {
+    "close": "Fechar",
     "addComment": "Adicionar comentário",
     "backToLogin": "Voltar ao login",
     "cancel": "Cancelar",

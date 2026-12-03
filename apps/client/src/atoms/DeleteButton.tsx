@@ -1,92 +1,68 @@
 import { useMutation } from "@apollo/client/react";
-import { useState } from "react";
-import { Button, Popup, Confirm } from "semantic-ui-react";
+import {
+  AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent,
+  AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger,
+} from "@ui-sdk/react/alert-dialog";
 import { useTranslation } from "react-i18next";
+import { ButtonIcon, Hint, buttonClass } from "../components/ui/controls";
 import { FETCH_POSTS_QUERY } from "../util/GraphQL";
 
 export function DeleteButton({
-  user,
-  username,
-  postId,
-  commentId,
-  callback,
-  mutation,
-  basic = false,
+  user, username, postId, commentId, callback, mutation, basic = false,
 }: {
   user: any;
-  username: any;
-  postId?: any;
-  commentId?: any;
-  callback?: any;
-  mutation: any;
+  username: string;
+  postId?: string;
+  commentId?: string;
+  callback?: () => void;
+  mutation: Parameters<typeof useMutation>[0];
   basic?: boolean;
-}): JSX.Element {
+}) {
   const { t } = useTranslation();
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const deleteLabel = commentId ? t("dialogs.deleteComment") : t("dialogs.deletePost");
-
-  const [deleteCommentorPostMutation] = useMutation<any>(mutation, {
-    update(proxy) {
-      setConfirmOpen(false);
+  const deleteLabel = t(commentId ? "dialogs.deleteComment" : "dialogs.deletePost");
+  const icon = commentId ? "times" : "trash";
+  const [remove, { loading }] = useMutation(mutation, {
+    update(cache) {
       if (!commentId) {
-        const data = proxy.readQuery({ query: FETCH_POSTS_QUERY }) as any;
-        const remaningPosts = data.getPosts.filter(
-          (post) => post.id !== postId
-        );
-        proxy.writeQuery({
-          query: FETCH_POSTS_QUERY,
-          data: { getPosts: [...remaningPosts] },
-        });
+        const data = cache.readQuery<{ getPosts: Array<{ id: string }> }>({ query: FETCH_POSTS_QUERY });
+        if (data) {
+          cache.writeQuery({
+            query: FETCH_POSTS_QUERY,
+            data: { getPosts: data.getPosts.filter((post) => post.id !== postId) },
+          });
+        }
       }
-      if (callback) {
-        callback();
-      }
+      callback?.();
     },
-    variables: { postId: postId, commentId: commentId },
+    variables: { postId, commentId },
   });
 
+  if (user?.username !== username) return null;
   return (
-    <>
-      <MyPopup content={deleteLabel}>
-        {user && user.username === username && (
-          <Popup
-            content={deleteLabel}
-            inverted
-            trigger={
-              <div style={{ width: "40px" }}>
-                <Button
-                  color="purple"
-                  icon={commentId ? "times" : "trash"}
-                  style={{
-                    position: "absolute",
-                    boxShadow: commentId ? "none" : "",
-                  }}
-                  onClick={() => setConfirmOpen(true)}
-                  basic={basic}
-                  className="DeleteComment"
-                />
-              </div>
-            }
-          />
-        )}
-      </MyPopup>
-      <Confirm
-        open={confirmOpen}
-        cancelButton={t("actions.cancel")}
-        confirmButton={t("actions.confirm")}
-        content={t("dialogs.destructiveDescription")}
-        onCancel={() => setConfirmOpen(false)}
-        onConfirm={(e: React.SyntheticEvent) => {
-          e.preventDefault();
-          deleteCommentorPostMutation();
-        }}
-      />
-    </>
+    <AlertDialog onOpenChange={(open, details) => {
+      if (!open && details.returnValue === "confirm") void remove();
+    }}>
+      <div style={{ width: "40px" }}>
+        <Hint text={deleteLabel} trigger={
+          <AlertDialogTrigger
+            disabled={loading}
+            aria-label={deleteLabel}
+            className={buttonClass({ basic, color: "purple", icon, className: "DeleteComment" })}
+            style={{ position: "absolute" }}
+          >
+            <ButtonIcon name={icon} />
+          </AlertDialogTrigger>
+        } />
+      </div>
+      <AlertDialogBackdrop className="hiworld-confirm-backdrop" />
+      <AlertDialogContent className="ui modal active hiworld-confirm">
+        <AlertDialogTitle className="hiworld-sr-only">{deleteLabel}</AlertDialogTitle>
+        <AlertDialogDescription className="content">{t("dialogs.destructiveDescription")}</AlertDialogDescription>
+        <div className="actions">
+          <AlertDialogClose className="ui button">{t("actions.cancel")}</AlertDialogClose>
+          <AlertDialogClose className="ui primary button" value="confirm">{t("actions.confirm")}</AlertDialogClose>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
-
-function MyPopup({ content, children }) {
-  return <Popup inverted content={content} trigger={children} />;
-}
-
-export default MyPopup;

@@ -1,4 +1,4 @@
-import { Card } from "semantic-ui-react";
+import { Card } from "./ui/layout";
 import { useTranslation } from "react-i18next";
 
 export default function Ad() {
@@ -10,7 +10,6 @@ export default function Ad() {
         style={{ height: "100%" }}
       >
         <Card.Content
-          color="black"
           style={{
             display: "flex",
             flexDirection: "column",

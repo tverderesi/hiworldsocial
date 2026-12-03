@@ -1,4 +1,4 @@
-import { Button, Form } from "semantic-ui-react";
+import { Button, Form } from "../components/ui/controls";
 import { useState, useContext } from "react";
 import { useMutation } from "@apollo/client/react";
 import { Link, useNavigate } from "react-router-dom";

@@ -52,7 +52,7 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
   }
 }
 
-function AuthProvider({ children }: PropsWithChildren): JSX.Element {
+function AuthProvider({ children }: PropsWithChildren): React.JSX.Element {
   const [state, dispatch] = useReducer(authReducer, initialState);
   const { data, loading } = useQuery<{ me: AuthUser | null }>(ME_QUERY, {
     fetchPolicy: "network-only",

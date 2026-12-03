@@ -1,5 +1,4 @@
 import moment from "moment";
-import { Comment, Header } from "semantic-ui-react";
 import { useTranslation } from "react-i18next";
 import { DeleteButton } from "../atoms/DeleteButton";
 import { DELETE_COMMENT_MUTATION } from "../util/GraphQL";
@@ -8,13 +7,13 @@ import { getPictureURL } from "../util/profilePictureDictionary";
 export default function Comments({ comments, commentCount, id, user }) {
   const { t } = useTranslation();
   return (
-    <Comment.Group>
-      <Header as="h3" dividing>
+    <div className="ui comments">
+      <h3 className="ui dividing header">
         {t("comments.count", { count: commentCount })}
-      </Header>
+      </h3>
 
-      {comments.map((comment: any, index: number) => (
-        <Comment key={index}>
+      {comments.map((comment: any) => (
+        <div className="comment" key={comment.id}>
           <div style={{ position: "absolute", right: "0" }}>
             <DeleteButton
               user={user}
@@ -26,18 +25,18 @@ export default function Comments({ comments, commentCount, id, user }) {
             />
           </div>
 
-          <Comment.Avatar src={getPictureURL(comment.profilePicture)} />
-          <Comment.Content>
-            <Comment.Author>{comment.username}</Comment.Author>
-            <Comment.Metadata>
+          <span className="avatar"><img alt="" src={getPictureURL(comment.profilePicture)} /></span>
+          <div className="content">
+            <span className="author">{comment.username}</span>
+            <div className="metadata">
               <div>{moment(comment.createdAt).fromNow()}</div>
-            </Comment.Metadata>
-            <Comment.Text>{comment.body}</Comment.Text>
-          </Comment.Content>
-        </Comment>
+            </div>
+            <div className="text">{comment.body}</div>
+          </div>
+        </div>
       ))}
 
       <NewComment id={id} />
-    </Comment.Group>
+    </div>
   );
 }

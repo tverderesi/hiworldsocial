@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import spinner from "../atoms/3-dots-bounce.svg";
-import { Grid, Container, Card } from "semantic-ui-react";
+import { Grid, Container, Card } from "../components/ui/layout";
 import { LikeButton } from "../atoms/LikeButton";
 import Comments from "../components/Comments";
 import { DELETE_POST, GET_POST } from "../util/GraphQL";
@@ -77,7 +77,7 @@ export default function SinglePost() {
               }}
             >
               <Grid.Row
-                as={Card.Content}
+                className="content"
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
@@ -121,7 +121,6 @@ export default function SinglePost() {
                   style={{
                     display: "flex",
                     flexDirection: "row",
-                    backgroudColor: "none",
                     padding: "0",
                     width: "auto",
                   }}
@@ -136,7 +135,7 @@ export default function SinglePost() {
                   />
                 </Grid.Column>
               </Grid.Row>
-              <Grid.Row style={{ marginTop: "2rem" }} fluid>
+              <Grid.Row style={{ marginTop: "2rem" }}>
                 <Grid.Column
                   className="ui bottom left popup fakepopup transition visible post-style"
                   computer={8}

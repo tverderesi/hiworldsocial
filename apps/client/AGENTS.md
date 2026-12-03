@@ -15,11 +15,11 @@ This file applies only to `apps/client`. See the root `AGENTS.md` for workspace-
 
 ## App Conventions
 
-- This is a React 18 app built with Vite and `@vitejs/plugin-react`.
+- This is a React 19 app built with Vite and `@vitejs/plugin-react`.
 - The React entrypoint is `src/index.tsx`; routing lives in `src/App.tsx` with `react-router-dom`.
 - Apollo Client is configured in `src/ApolloProvider.tsx`; shared GraphQL documents currently live in `src/util/GraphQL.tsx`.
 - Authentication UI state is managed through `src/context/auth.tsx` and route gating through `src/util/AuthRoute.tsx`.
-- Styling is centered in `src/App.css`, with small reusable UI primitives under `src/components/ui` using the local `cn` helper from `src/lib/utils.ts`.
+- Interactive controls use UI SDK under `src/components/ui`; read `node_modules/@ui-sdk/react/docs/llms.txt` and the matching component docs before changing them. Keep SDK markup unstyled and preserve the existing visual theme in `src/App.css` and the legacy Semantic UI CSS stylesheet. Do not add Semantic UI React components or expose an agent bridge for authenticated actions without an explicit permission design.
 - Tests use Vitest with `jsdom`, `src/setupTests.ts`, and React Testing Library helpers under `src/test`.
 
 ## Environment

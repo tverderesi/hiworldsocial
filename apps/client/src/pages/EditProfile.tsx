@@ -1,5 +1,7 @@
+import { Input as SdkInput } from "@ui-sdk/react/input";
 import { useState, useContext } from "react";
-import { Form, Button, Container, Dropdown, Grid, Loader, type DropdownProps } from "semantic-ui-react";
+import { Form, Button, LanguageSelect } from "../components/ui/controls";
+import { Container, Grid, Loader } from "../components/ui/layout";
 import { useTranslation } from "react-i18next";
 import { useForm } from "../util/hooks";
 import { useMutation } from "@apollo/client/react";
@@ -8,7 +10,7 @@ import { getGraphQLErrors } from "../util/errors";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/auth";
 import { ProfilePictureSelector } from "../atoms/ProfilePictureSelector";
-import { setPreferredLanguage, type SupportedLanguage } from "../i18n";
+import { setPreferredLanguage } from "../i18n";
 
 export function EditProfile() {
   const { i18n, t } = useTranslation();
@@ -52,8 +54,8 @@ export function EditProfile() {
     { key: "pt", text: t("languages.pt"), value: "pt" },
   ];
 
-  function onLanguageChange(_: React.SyntheticEvent<HTMLElement>, data: DropdownProps) {
-    const preferredLanguage = data.value as SupportedLanguage;
+  function onLanguageChange(preferredLanguage: string) {
+    if (preferredLanguage !== "en" && preferredLanguage !== "pt") return;
     onChange({
       target: {
         name: "preferredLanguage",
@@ -64,7 +66,7 @@ export function EditProfile() {
   }
 
   return loading ? (
-    <Loader active />
+    <Loader />
   ) : (
     <Container>
       <h1>{t("profileForm.title")}</h1>
@@ -79,8 +81,8 @@ export function EditProfile() {
       )}
       <Form onSubmit={onSubmit}>
         <Form.Field>
-          <label>{t("profileForm.newUsername")}</label>
-          <input
+          <label htmlFor="profile-newUsername">{t("profileForm.newUsername")}</label>
+          <SdkInput id="profile-newUsername"
             name="newUsername"
             placeholder={t("common.username")}
             value={values.newUsername}
@@ -89,8 +91,8 @@ export function EditProfile() {
         </Form.Field>
 
         <Form.Field>
-          <label>{t("common.email")}</label>
-          <input
+          <label htmlFor="profile-email">{t("common.email")}</label>
+          <SdkInput id="profile-email"
             placeholder={t("common.email")}
             name="email"
             value={values.email}
@@ -98,8 +100,8 @@ export function EditProfile() {
           />
         </Form.Field>
         <Form.Field>
-          <label>{t("profileForm.oldPassword")}</label>
-          <input
+          <label htmlFor="profile-oldPassword">{t("profileForm.oldPassword")}</label>
+          <SdkInput id="profile-oldPassword"
             name="oldPassword"
             type="password"
             placeholder={t("common.password")}
@@ -108,8 +110,8 @@ export function EditProfile() {
           />
         </Form.Field>
         <Form.Field>
-          <label>{t("profileForm.newPassword")}</label>
-          <input
+          <label htmlFor="profile-newPassword">{t("profileForm.newPassword")}</label>
+          <SdkInput id="profile-newPassword"
             name="newPassword"
             type="password"
             placeholder={t("profileForm.newPassword")}
@@ -118,8 +120,8 @@ export function EditProfile() {
           />
         </Form.Field>
         <Form.Field>
-          <label>{t("profileForm.confirmNewPassword")}</label>
-          <input
+          <label htmlFor="profile-confirmPassword">{t("profileForm.confirmNewPassword")}</label>
+          <SdkInput id="profile-confirmPassword"
             type="password"
             placeholder={t("profileForm.confirmNewPassword")}
             name="confirmPassword"
@@ -129,15 +131,15 @@ export function EditProfile() {
         </Form.Field>
         <Form.Field>
           <label>{t("languages.label")}</label>
-          <Dropdown
+          <LanguageSelect
+            label={t("languages.label")}
             name="preferredLanguage"
             onChange={onLanguageChange}
             options={languageOptions}
-            selection
             value={values.preferredLanguage}
           />
         </Form.Field>
-        <ProfilePictureSelector values={values} update />
+        <ProfilePictureSelector value={values.profilePicture} onChange={(value) => onChange({ target: { name: "profilePicture", value } })} update />
         <Grid.Row
           style={{
             display: "grid",
@@ -145,7 +147,7 @@ export function EditProfile() {
             margin: "1rem 0",
           }}
         >
-          <Button type="submit" color="purple" size="big" onSubmit={onSubmit}>
+          <Button type="submit" color="purple" size="big">
             {t("actions.saveChanges")}
           </Button>
         </Grid.Row>

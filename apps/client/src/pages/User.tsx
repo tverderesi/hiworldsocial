@@ -1,97 +1,48 @@
 import { useContext } from "react";
 import { useQuery } from "@apollo/client/react";
-import {
-  Image,
-  Loader,
-  Card,
-  Grid,
-  GridColumn,
-  Button,
-} from "semantic-ui-react";
+import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from "@ui-sdk/react/dialog";
 import { useTranslation } from "react-i18next";
+import moment from "moment";
 import { GET_USER_QUERY } from "../util/GraphQL";
 import { AuthContext } from "../context/auth";
-import { Link } from "react-router-dom";
-import moment from "moment";
 import { getPictureURL } from "../util/profilePictureDictionary";
+import { Button, ButtonIcon, buttonClass } from "../components/ui/controls";
+import { Card, Image, Loader } from "../components/ui/layout";
 
-export default function Profile({ username, setProfileState }) {
+export default function Profile({ username, setProfileState }: {
+  username: string;
+  setProfileState: (open: boolean) => void;
+}) {
   const { t } = useTranslation();
-  const { user } = useContext(AuthContext) as any;
-  const { loading, error, data } = useQuery<any>(GET_USER_QUERY, {
-    variables: { username: username },
-  });
-
-  if (loading) return <Loader active />;
-  if (error) return <p>{t("common.error", { message: error.message })}</p>;
-
-  const { createdAt, profilePicture } = data.getUser;
-  const isAuthUser = user?.username === username;
+  const { user } = useContext(AuthContext);
+  const { loading, error, data } = useQuery<any>(GET_USER_QUERY, { variables: { username } });
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        zIndex: "50",
-        width: "100vw",
-        height: "100vh",
-        left: "0",
-        top: "0",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        backgroundColor: "rgba(0,0,0,0.1)",
-        backdropFilter: "blur(5px)",
-      }}
-    >
-      <Grid centered style={{ flexGrow: "1" }}>
-        <GridColumn width={16}>
-          <Card centered raised>
-            <Button
-              icon="close"
-              circular
-              color="red"
-              size="mini"
-              onClick={(e) => {
-                e.preventDefault();
-                setProfileState(false);
-              }}
-              style={{
-                position: "absolute",
-                width: "30px",
-                height: "30px",
-                top: "5px",
-                right: "5px",
-                zIndex: "100",
-              }}
-            />
-            <Image src={getPictureURL(profilePicture)} alt="profile" centered />
-            <Card.Content>
-              <Card.Header>{username}</Card.Header>
-              <Card.Meta>
-                <span className="date">
-                  {t("profile.joined", { time: moment(createdAt).fromNow() })}
-                </span>
-              </Card.Meta>
+    <Dialog open onOpenChange={setProfileState}>
+      <DialogBackdrop className="hiworld-profile-backdrop" />
+      <DialogContent className="hiworld-profile-dialog">
+        <Card centered raised>
+          <DialogClose aria-label={t("actions.close")} className={buttonClass({ circular: true, color: "red", size: "mini", icon: "close", className: "hiworld-profile-close" })}>
+            <ButtonIcon name="close" />
+          </DialogClose>
+          {data?.getUser && <Image src={getPictureURL(data.getUser.profilePicture)} centered />}
+          <Card.Content>
+            <DialogTitle render={<div />} className="header">{username}</DialogTitle>
+            {loading && <Loader />}
+            {error && <p role="alert">{t("common.error", { message: error.message })}</p>}
+            {data?.getUser && <Card.Meta><span className="date">
+              {t("profile.joined", { time: moment(data.getUser.createdAt).fromNow() })}
+            </span></Card.Meta>}
+          </Card.Content>
+          {data?.getUser && user?.username === username && (
+            <Card.Content extra>
+              <Button to="/profile/editprofile" primary onClick={() => setProfileState(false)}>
+                {t("actions.editProfile")}
+              </Button>
             </Card.Content>
-
-            {isAuthUser && (
-              <Card.Content extra>
-                <Button
-                  as={Link}
-                  to="/profile/editprofile"
-                  primary
-                  onClick={() => {
-                    setProfileState(false);
-                  }}
-                >
-                  {t("actions.editProfile")}
-                </Button>
-              </Card.Content>
-            )}
-          </Card>
-        </GridColumn>
-      </Grid>
-    </div>
+          )}
+        </Card>
+      </DialogContent>
+    </Dialog>
   );
 }
