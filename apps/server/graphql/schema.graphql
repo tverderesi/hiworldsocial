@@ -7,6 +7,8 @@ type Like {
 
 type Post {
   id: ID!
+  """Stable account ID, or null when legacy ownership is unverified."""
+  ownerId: ID
   body: String!
   createdAt: String!
   username: String!
@@ -19,6 +21,8 @@ type Post {
 
 type Comment {
   id: ID!
+  """Stable account ID, or null when legacy ownership is unverified."""
+  ownerId: ID
   username: String!
   createdAt: String!
   body: String!
@@ -53,6 +57,7 @@ type Query {
   getPosts: [Post]
   getPost(postId: ID!): Post
   getUser(username: String!): User
+  getUserById(id: ID!): User
   getUsers: [User]
   me: User
 }
@@ -60,7 +65,8 @@ type Query {
 type User {
   id: ID!
   username: String!
-  email: String!
+  """Private email (available only to the account owner)."""
+  email: String
   createdAt: String!
   profilePicture: String!
   preferredLanguage: String

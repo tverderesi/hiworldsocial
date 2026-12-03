@@ -2,6 +2,9 @@ type Comment {
   body: String!
   createdAt: String!
   id: ID!
+
+  """Stable account ID, or null when legacy ownership is unverified."""
+  ownerId: ID
   profilePicture: String!
   username: String!
 }
@@ -41,6 +44,9 @@ type Post {
   id: ID!
   likeCount: Int!
   likes: [Like]!
+
+  """Stable account ID, or null when legacy ownership is unverified."""
+  ownerId: ID
   profilePicture: String!
   username: String!
 }
@@ -49,6 +55,7 @@ type Query {
   getPost(postId: ID!): Post
   getPosts: [Post]
   getUser(username: String!): User
+  getUserById(id: ID!): User
   getUsers: [User]
   me: User
 }
@@ -74,7 +81,9 @@ input UpdateProfileInput {
 
 type User {
   createdAt: String!
-  email: String!
+
+  """Private email (available only to the account owner)."""
+  email: String
   id: ID!
   preferredLanguage: String
   profilePicture: String!
