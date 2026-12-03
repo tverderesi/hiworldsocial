@@ -1,0 +1,105 @@
+name: Observe HiWorld Dependabot patches
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: ['dependabot/npm_and_yarn/**']
+
+permissions: {}
+
+jobs:
+  check:
+    if: >-
+      github.repository == 'tverderesi/hiworldsocial' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      statuses: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Check out only trusted default-branch code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a50e30af803 # v6.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile --ignore-scripts --filter hiworldsocial
+      - run: node --test automation/hiworld-patch.test.cjs
+      - name: Dry-run the exact Dependabot head
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const { parse } = require('yaml')
+            const { manifests, patchTitle, provePatch, isBot } = require('./automation/hiworld-patch.cjs')
+            const repo = context.repo
+            const run = context.payload.workflow_run
+            const repositoryId = context.payload.repository.id
+            const sha = /^[a-f0-9]{40}$/
+            const skip = (reason) => core.notice(`Skipped: ${reason}`)
+            if (run.path !== '.github/workflows/ci.yml' || run.head_repository?.id !== repositoryId ||
+                !sha.test(run.head_sha) || !run.head_branch.startsWith('dependabot/npm_and_yarn/')) return skip('untrusted workflow or head')
+
+            const { data: base } = await github.rest.repos.getBranch({ ...repo, branch: 'main' })
+            if (!base.protected || run.display_title !== `CI ${base.commit.sha}`) return skip('CI did not test the current protected base')
+            const prs = await github.paginate(github.rest.repos.listPullRequestsAssociatedWithCommit, { ...repo, commit_sha: run.head_sha })
+            const matching = prs.filter(p => p.state === 'open' && p.base.ref === 'main' && p.head.sha === run.head_sha)
+            if (matching.length !== 1) return skip('no unique matching open PR')
+            const pull_number = matching[0].number
+            const { data: pr } = await github.rest.pulls.get({ ...repo, pull_number })
+            const patch = patchTitle(pr.title)
+            if (!patch || !isBot(pr.user) || pr.draft || pr.mergeable !== true || pr.commits !== 1 ||
+                pr.head.sha !== run.head_sha || pr.head.ref !== run.head_branch || pr.head.repo?.id !== repositoryId ||
+                pr.base.repo?.id !== repositoryId || pr.base.sha !== base.commit.sha) return skip('not a single authentic current patch')
+
+            const { data: commit } = await github.rest.repos.getCommit({ ...repo, ref: run.head_sha })
+            if (!isBot(commit.author) || !commit.commit.verification.verified || commit.parents.length !== 1 ||
+                commit.parents[0].sha !== base.commit.sha) return skip('unverified commit or branch not based on current main')
+
+            const { data: attempt } = await github.rest.actions.listJobsForWorkflowRunAttempt({ ...repo, run_id: run.id, attempt_number: run.run_attempt })
+            const job = attempt.jobs.find(j => j.name === 'test' && j.head_sha === run.head_sha && j.conclusion === 'success')
+            const required = ['Install dependencies', 'Lint workspace', 'Typecheck workspace', 'Check exported schema',
+              'Verify Dependabot patch policy', 'Run workspace tests', 'Build workspace']
+            if (!job || !required.every(name => job.steps.filter(s => s.name === name && s.conclusion === 'success').length === 1)) {
+              return skip('the expected CI steps did not all pass')
+            }
+
+            const files = await github.paginate(github.rest.pulls.listFiles, { ...repo, pull_number })
+            const changedManifest = files.filter(f => manifests.has(f.filename))
+            if (files.some(f => f.status !== 'modified') || changedManifest.length > 1 ||
+                files.length !== changedManifest.length + 1 || !files.some(f => f.filename === 'pnpm-lock.yaml')) {
+              return skip('changed files are not one workspace manifest and its lockfile')
+            }
+
+            async function read(path, ref) {
+              const { data } = await github.rest.repos.getContent({ ...repo, path, ref })
+              if (data.type !== 'file' || data.encoding !== 'base64' || data.size > 800000) throw new Error('Unexpected file metadata')
+              return Buffer.from(data.content, 'base64').toString('utf8')
+            }
+
+            const baseSha = base.commit.sha
+            const head = run.head_sha
+            const oldLock = parse(await read('pnpm-lock.yaml', baseSha), { maxAliasCount: 0 })
+            const newLock = parse(await read('pnpm-lock.yaml', head), { maxAliasCount: 0 })
+            const paths = changedManifest.length ? [changedManifest[0].filename] : [...manifests.keys()]
+            let proofCount = 0
+            for (const path of paths) {
+              if (provePatch(path, JSON.parse(await read(path, baseSha)), JSON.parse(await read(path, head)),
+                  oldLock, newLock, patch)) proofCount += 1
+            }
+            if (proofCount !== 1) return skip('the pnpm graph does not prove an isolated direct patch')
+
+            const { data: statuses } = await github.rest.repos.listCommitStatusesForRef({ ...repo, ref: head })
+            const preview = statuses.find(s => s.context === 'Vercel')
+            if (preview?.state !== 'success' || preview.creator?.id !== 35613825 ||
+                !/^https:\/\/vercel\.com\/tverderesis-projects\/hiworld\//.test(preview.target_url ?? '')) {
+              return skip('no successful trusted Vercel preview for the exact head')
+            }
+            core.notice('Dry run: an authentic direct npm patch met every merge requirement. No merge requested.')
