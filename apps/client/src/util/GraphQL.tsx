@@ -117,6 +117,7 @@ export const LIKE_POST = gql`
       id
       likes {
         id
+        createdAt
         username
         profilePicture
       }
