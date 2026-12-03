@@ -1,4 +1,5 @@
 name: CI
+run-name: CI ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -47,6 +48,9 @@ jobs:
 
       - name: Check exported schema
         run: pnpm schema:check
+
+      - name: Verify Dependabot patch policy
+        run: node --test automation/hiworld-patch.test.cjs
 
       - name: Run workspace tests
         run: pnpm test

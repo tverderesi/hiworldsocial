@@ -7,15 +7,10 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
-      runtime-patches:
-        dependency-type: production
-        update-types:
-          - patch
-      development-updates:
+      development-minors:
         dependency-type: development
         update-types:
           - minor
-          - patch
 
   - package-ecosystem: github-actions
     directory: /
