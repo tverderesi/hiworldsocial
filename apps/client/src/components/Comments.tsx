@@ -17,7 +17,7 @@ export default function Comments({ comments, commentCount, id, user }) {
           <div style={{ position: "absolute", right: "0" }}>
             <DeleteButton
               user={user}
-              username={comment.username}
+              ownerId={comment.ownerId}
               mutation={DELETE_COMMENT_MUTATION}
               postId={id}
               commentId={comment.id}

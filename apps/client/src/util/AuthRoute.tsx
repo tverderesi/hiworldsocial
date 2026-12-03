@@ -1,16 +1,19 @@
-import React, { useContext } from 'react';
-import { Navigate } from 'react-router-dom';
+import { useContext, type ReactNode } from "react";
+import { Navigate, useLocation } from "react-router-dom";
+import { AuthContext } from "../context/auth";
 
-import { AuthContext } from '../context/auth';
-
-function AuthRoute({ children }) {
+function AuthRoute({ children }: { children: ReactNode }) {
   const { authLoading, user } = useContext(AuthContext);
+  const { pathname, state } = useLocation();
 
   if (authLoading) {
     return null;
   }
 
-  return user ? <Navigate to='/' /> : children;
+  const destination = pathname === "/login" && state?.fromEditProfile === true
+    ? "/profile/editprofile"
+    : "/";
+  return user ? <Navigate to={destination} replace /> : children;
 }
 
 export default AuthRoute;

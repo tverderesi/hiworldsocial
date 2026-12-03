@@ -23,6 +23,7 @@ interface AuthContextValue {
 }
 
 interface AuthState {
+  initialized: boolean;
   user: AuthUser | null;
 }
 
@@ -31,6 +32,7 @@ type AuthAction =
   | { type: "LOGOUT" };
 
 const initialState: AuthState = {
+  initialized: false,
   user: null,
 };
 
@@ -44,9 +46,9 @@ const AuthContext = createContext<AuthContextValue>({
 function authReducer(state: AuthState, action: AuthAction): AuthState {
   switch (action.type) {
     case "LOGIN":
-      return { ...state, user: action.payload };
+      return { initialized: true, user: action.payload };
     case "LOGOUT":
-      return { ...state, user: null };
+      return { initialized: true, user: null };
     default:
       return state;
   }
@@ -75,7 +77,7 @@ function AuthProvider({ children }: PropsWithChildren): React.JSX.Element {
   }, [data, loading]);
 
   const value: AuthContextValue = {
-    authLoading: loading,
+    authLoading: loading || !state.initialized,
     user: state.user,
     login: (userData: AuthUser) => {
       if (userData.token) {

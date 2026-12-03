@@ -10,6 +10,7 @@ import MenuBar from "./components/MenuBar";
 import { AuthProvider } from "./context/auth";
 import AuthRoute from "./util/AuthRoute";
 import SinglePost from "./pages/SinglePost";
+import PostProfileRoute from "./pages/PostProfileRoute";
 import ResetPassword from "./pages/ResetPassword";
 
 import { EditProfile } from "./pages/EditProfile";
@@ -19,10 +20,7 @@ function App() {
       <Router>
         <MenuBar />
         <Routes>
-          {/* prettier-ignore */}
-          <Route path='/' element={<Home />}>
-       
-          </Route>
+          <Route path="/" element={<Home />} />
           <Route path="/profile/editprofile" element={<EditProfile />} />
           {/* prettier-ignore */}
           <Route path='/login' element={<AuthRoute><Login /></AuthRoute>} />
@@ -30,9 +28,9 @@ function App() {
           {/* prettier-ignore */}
           <Route path='/register' element={<AuthRoute><Register /></AuthRoute>} />
           <Route path="/reset-password" element={<AuthRoute><ResetPassword /></AuthRoute>} />
-          {/* prettier-ignore */}
-          <Route path='/posts/:id' element={<SinglePost />} >
-           
+          <Route path="/posts/:id" element={<SinglePost />}>
+            <Route path="profile/:username" element={<PostProfileRoute />} />
+            <Route path="profile/by-id/:ownerId" element={<PostProfileRoute />} />
           </Route>
         </Routes>
       </Router>

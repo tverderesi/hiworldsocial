@@ -7,16 +7,21 @@ import { useForm } from "../util/hooks";
 import { useMutation } from "@apollo/client/react";
 import { UPDATE_USER_MUTATION } from "../util/GraphQL";
 import { getGraphQLErrors } from "../util/errors";
-import { useNavigate } from "react-router-dom";
-import { AuthContext } from "../context/auth";
+import { Navigate, useNavigate } from "react-router-dom";
+import { AuthContext, type AuthUser } from "../context/auth";
 import { ProfilePictureSelector } from "../atoms/ProfilePictureSelector";
 import { setPreferredLanguage } from "../i18n";
 
 export function EditProfile() {
+  const { authLoading, user, login } = useContext(AuthContext);
+  if (authLoading) return <Loader />;
+  if (!user) return <Navigate to="/login" state={{ fromEditProfile: true }} replace />;
+  return <EditProfileForm key={user.id} user={user} login={login} />;
+}
+
+function EditProfileForm({ user, login }: { user: AuthUser; login: (user: AuthUser) => void }) {
   const { i18n, t } = useTranslation();
   const navigate = useNavigate();
-  const context = useContext(AuthContext) as any;
-  const user = context.user;
 
   const initialState: any = {
     oldUsername: user.username,
@@ -35,7 +40,7 @@ export function EditProfile() {
 
   const [changeUser, { loading }] = useMutation<any>(UPDATE_USER_MUTATION, {
     update(_, { data: { updateUser: userData } }) {
-      context.login(userData);
+      login(userData);
 
       navigate("/", { replace: true });
     },
