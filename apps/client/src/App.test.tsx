@@ -1,0 +1,198 @@
+import { InMemoryCache } from "@apollo/client";
+import { MockedProvider, type MockedResponse } from "@apollo/client/testing/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import App from "./App";
+import "./i18n";
+import {
+  DELETE_POST, FETCH_POSTS_QUERY, GET_POST, GET_USER_BY_ID_QUERY, GET_USER_QUERY,
+  LOGIN_USER, ME_QUERY,
+} from "./util/GraphQL";
+
+const postPath = "/posts/post-1";
+const profilePath = "/profile/editprofile";
+const createdAt = "2026-01-01T00:00:00.000Z";
+const viewer = {
+  __typename: "User",
+  id: "viewer",
+  username: "current-author",
+  email: "owner@example.test",
+  profilePicture: "chris",
+  preferredLanguage: "en",
+  createdAt,
+};
+const liker = {
+  __typename: "Like",
+  id: "like-1",
+  username: "neighbor",
+  profilePicture: "chris",
+  createdAt,
+};
+const post = {
+  __typename: "Post",
+  id: "post-1",
+  ownerId: viewer.id,
+  username: "old-author",
+  body: "A post from before the rename",
+  profilePicture: "chris",
+  createdAt,
+  likes: [liker],
+  likeCount: 1,
+  comments: [
+    {
+      __typename: "Comment",
+      id: "owned-comment",
+      ownerId: viewer.id,
+      username: "old-author",
+      profilePicture: "chris",
+      body: "An owned comment from before the rename",
+      createdAt,
+    },
+    {
+      __typename: "Comment",
+      id: "legacy-comment",
+      ownerId: null,
+      username: viewer.username,
+      profilePicture: "chris",
+      body: "A legacy comment with the same username",
+      createdAt,
+    },
+  ],
+  commentCount: 2,
+};
+
+function openApp(path: string, mocks: MockedResponse[], cache?: InMemoryCache) {
+  window.history.replaceState({}, "", path);
+  const user = userEvent.setup();
+  render(
+    <MockedProvider mocks={mocks} cache={cache}>
+      <App />
+    </MockedProvider>,
+  );
+  return user;
+}
+
+function me(signedIn = true): MockedResponse {
+  return { request: { query: ME_QUERY }, result: { data: { me: signedIn ? viewer : null } }, delay: 40 };
+}
+
+function getPost(): MockedResponse {
+  return { request: { query: GET_POST, variables: { postId: post.id } }, result: { data: { getPost: post } } };
+}
+
+const publicAuthor: MockedResponse = {
+  request: { query: GET_USER_BY_ID_QUERY, variables: { id: viewer.id } },
+  result: {
+    data: {
+      getUserById: {
+        __typename: "User", id: viewer.id, username: viewer.username,
+        profilePicture: viewer.profilePicture, createdAt: viewer.createdAt,
+      },
+    },
+  },
+};
+const publicLiker: MockedResponse = {
+  request: { query: GET_USER_QUERY, variables: { username: liker.username } },
+  result: {
+    data: {
+      getUser: {
+        __typename: "User", id: "liker-user", username: liker.username,
+        profilePicture: liker.profilePicture, createdAt: liker.createdAt,
+      },
+    },
+  },
+};
+
+describe("profile routes", () => {
+  it("waits for the session on a direct edit-profile load", async () => {
+    openApp(profilePath, [me()]);
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(window.location.pathname).toBe(profilePath);
+    expect(await screen.findByRole("heading", { name: "Edit Profile" })).toBeInTheDocument();
+    expect(screen.getByLabelText("E-mail")).toHaveValue(viewer.email);
+    expect(window.location.pathname).toBe(profilePath);
+  });
+
+  it("sends a guest to login and returns to the requested edit page", async () => {
+    const user = openApp(profilePath, [
+      me(false),
+      {
+        request: { query: LOGIN_USER, variables: { username: viewer.username, password: "a-test-password" } },
+        result: { data: { login: { ...viewer, token: null } } },
+      },
+    ]);
+
+    await screen.findByRole("heading", { name: "login" });
+    expect(window.location.pathname).toBe("/login");
+    await user.type(screen.getByLabelText("Username"), viewer.username);
+    await user.type(screen.getByLabelText("Password"), "a-test-password");
+    await user.click(screen.getByRole("button", { name: "login" }));
+    expect(await screen.findByRole("heading", { name: "Edit Profile" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe(profilePath);
+  });
+
+  it("opens author and liker profiles over the post and supports Back", async () => {
+    const user = openApp(postPath, [me(false), getPost(), publicAuthor, publicLiker]);
+    await user.click(await screen.findByRole("link", { name: post.username }));
+    expect(window.location.pathname).toBe(`${postPath}/profile/by-id/${viewer.id}`);
+    expect(await screen.findByRole("dialog", { name: viewer.username })).toBeInTheDocument();
+
+    window.history.back();
+    await waitFor(() => expect(window.location.pathname).toBe(postPath));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole("link", { name: liker.username }));
+    expect(await screen.findByRole("dialog", { name: liker.username })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(window.location.pathname).toBe(postPath));
+    expect(screen.getByText(post.body)).toBeInTheDocument();
+  });
+
+  it("closes a directly loaded profile link back to the parent post", async () => {
+    const user = openApp(`${postPath}/profile/${liker.username}`, [me(false), getPost(), publicLiker]);
+    const dialog = await screen.findByRole("dialog", { name: liker.username });
+    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(window.location.pathname).toBe(postPath));
+    expect(screen.getByText(post.body)).toBeInTheDocument();
+  });
+});
+
+describe("post and comment deletion", () => {
+  it("shows comment deletion by owner ID, not matching username", async () => {
+    openApp(postPath, [me(), getPost()]);
+    expect(await screen.findByRole("button", { name: "Delete post" })).toBeInTheDocument();
+    const [deleteComment] = screen.getAllByRole("button", { name: "Delete comment" });
+    expect(screen.getAllByRole("button", { name: "Delete comment" })).toHaveLength(1);
+    expect(deleteComment.closest(".comment")).toHaveTextContent("An owned comment from before the rename");
+  });
+
+  it("keeps the post on failure and clears both cache views on success", async () => {
+    const cache = new InMemoryCache();
+    cache.writeQuery({ query: FETCH_POSTS_QUERY, data: { getPosts: [post] } });
+    cache.writeQuery({ query: GET_POST, variables: { postId: post.id }, data: { getPost: post } });
+    const mutation = { query: DELETE_POST, variables: { postId: post.id } };
+    const user = openApp(postPath, [
+      me(),
+      { request: mutation, error: new Error("Request failed") },
+      { request: mutation, result: { data: { deletePost: "Deleted" } } },
+    ], cache);
+    async function confirmDeletion() {
+      await user.click(await screen.findByRole("button", { name: "Delete post" }));
+      const dialog = screen.getByRole("alertdialog");
+      await user.click(within(dialog).getByRole("button", { name: "Confirm" }));
+    }
+
+    await confirmDeletion();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not delete.");
+    expect(window.location.pathname).toBe(postPath);
+    expect(screen.getByText(post.body)).toBeInTheDocument();
+
+    await confirmDeletion();
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+    expect(screen.queryByText(post.body)).not.toBeInTheDocument();
+    expect(cache.readQuery({ query: FETCH_POSTS_QUERY })).toEqual({ getPosts: [] });
+    expect(cache.readQuery({ query: GET_POST, variables: { postId: post.id } })).toEqual({ getPost: null });
+    expect(cache.extract()[`Post:${post.id}`]).toBeUndefined();
+  });
+});

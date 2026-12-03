@@ -1,6 +1,6 @@
 import { useQuery } from "@apollo/client/react";
 import moment from "moment";
-import { useParams } from "react-router-dom";
+import { Outlet, useNavigate, useParams } from "react-router-dom";
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import spinner from "../atoms/3-dots-bounce.svg";
@@ -13,26 +13,26 @@ import { LikeLine } from "../atoms/LikeLine";
 import { DeleteButton } from "../atoms/DeleteButton";
 import { getPictureURL } from "../util/profilePictureDictionary";
 import { LikePictures } from "../atoms/LikePictures";
-import { Link, Outlet } from "react-router-dom";
+import { PostProfileLink } from "../components/PostProfileLink";
 
 export default function SinglePost() {
   const { t } = useTranslation();
-  const { user } = useContext(AuthContext) as any;
+  const { user } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   const { id } = useParams();
 
   const { loading, data } = useQuery<any>(GET_POST, { variables: { postId: id } });
   const post = data?.getPost;
 
-  //   body,
-  // const {
-  //   createdAt,
-  //   username,
-  //   comments,
-  //   likes,
-  //   likeCount,
-  //   commentCount,
-  // } = post;
+  const authorAvatar = post && (
+    <img
+      src={getPictureURL(post.profilePicture)}
+      alt={post.username}
+      className="BigPicture"
+      style={{ borderRadius: "50%" }}
+    />
+  );
 
   return (
     <Container
@@ -96,14 +96,11 @@ export default function SinglePost() {
                     width: "auto",
                   }}
                 >
-                  <Link to={`/posts/${id}/profile/${post.username}`}>
-                    <img
-                      src={getPictureURL(post.profilePicture) as any}
-                      alt={post.username}
-                      className="BigPicture"
-                      style={{ borderRadius: "50%" }}
-                    />
-                  </Link>
+                  {post.ownerId ? (
+                    <PostProfileLink postId={post.id} username={post.username} ownerId={post.ownerId}>
+                      {authorAvatar}
+                    </PostProfileLink>
+                  ) : authorAvatar}
                   <div
                     style={{
                       display: "flex",
@@ -128,9 +125,10 @@ export default function SinglePost() {
                   <LikeButton post={post} user={user} showLabel={false} />
                   <DeleteButton
                     user={user}
-                    username={post.username}
+                    ownerId={post.ownerId}
+                    onDeleted={() => navigate("/", { replace: true })}
                     mutation={DELETE_POST}
-                    postId={id}
+                    postId={post.id}
                     basic
                   />
                 </Grid.Column>
@@ -151,7 +149,7 @@ export default function SinglePost() {
                   <Comments
                     commentCount={post.commentCount}
                     comments={post.comments}
-                    id={id}
+                    id={post.id}
                     user={user}
                   />
                 </Grid.Column>
