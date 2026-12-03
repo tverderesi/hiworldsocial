@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 
 import type {
   GraphQLContext,
-  PublicUser,
+  AccountUser,
   TokenUser,
   UserDocument,
 } from "../types";
@@ -46,9 +46,7 @@ export function generateToken(user: UserDocument): string {
   });
 }
 
-export function toPublicUser(user: UserDocument | PublicUser): PublicUser {
-  const token = "token" in user ? user.token : undefined;
-
+export function toAccountUser(user: UserDocument): AccountUser {
   return {
     id: user.id,
     username: user.username,
@@ -56,6 +54,5 @@ export function toPublicUser(user: UserDocument | PublicUser): PublicUser {
     createdAt: user.createdAt,
     profilePicture: user.profilePicture,
     preferredLanguage: user.preferredLanguage ?? null,
-    token,
   };
 }

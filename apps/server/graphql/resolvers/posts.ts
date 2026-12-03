@@ -1,5 +1,5 @@
 import {
-  createAuthenticationError,
+  createForbiddenError,
   createUserInputError,
 } from "../../lib/graphqlErrors";
 import Post from "../../models/Post";
@@ -81,8 +81,8 @@ const postsResolvers = {
           throw createUserInputError("Post not found.");
         }
 
-        if (user.username !== post.username) {
-          throw createAuthenticationError(
+        if (post.user?.toString() !== user.id) {
+          throw createForbiddenError(
             "You can't delete posts from another user!"
           );
         }

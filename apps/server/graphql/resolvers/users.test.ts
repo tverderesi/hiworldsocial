@@ -1,11 +1,15 @@
+import type { Request } from "express";
 import { GraphQLError } from "graphql";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const findOneMock = vi.fn();
+const findByIdMock = vi.fn();
+const findMock = vi.fn();
 const saveMock = vi.fn();
 const hashMock = vi.fn();
 const compareMock = vi.fn();
 const signMock = vi.fn();
+const verifyMock = vi.fn();
 const sendEmailMock = vi.fn();
 
 vi.mock("../../models/User", () => {
@@ -19,6 +23,8 @@ vi.mock("../../models/User", () => {
   return {
     default: Object.assign(UserMock, {
       findOne: findOneMock,
+      findById: findByIdMock,
+      find: findMock,
     }),
   };
 });
@@ -33,6 +39,7 @@ vi.mock("bcryptjs", () => ({
 vi.mock("jsonwebtoken", () => ({
   default: {
     sign: signMock,
+    verify: verifyMock,
   },
 }));
 
@@ -48,10 +55,13 @@ function getSingleResult(response: any) {
 describe("user resolvers", () => {
   beforeEach(() => {
     findOneMock.mockReset();
+    findByIdMock.mockReset();
+    findMock.mockReset();
     saveMock.mockReset();
     hashMock.mockReset();
     compareMock.mockReset();
     signMock.mockReset();
+    verifyMock.mockReset();
     sendEmailMock.mockReset();
     process.env.SECRET_KEY = "test-secret";
   });
@@ -212,6 +222,144 @@ describe("user resolvers", () => {
       token: "signed-token",
     });
     expect(compareMock).toHaveBeenCalledWith("Password1!", "hashed-password");
+  });
+
+  describe("account privacy and identity", () => {
+    const alice = {
+      id: "507f1f77bcf86cd799439011",
+      email: "alice@example.test",
+      username: "alice-new",
+      createdAt: "2026-04-23T00:00:00.000Z",
+      profilePicture: "ade",
+      preferredLanguage: "pt",
+    };
+    const signedInRequest = {
+      headers: { authorization: "Bearer existing-session" },
+    } as Request;
+    const profileQuery = `
+      query PublicProfiles($id: ID!) {
+        getUser(username: "alice-new") { id username email token preferredLanguage }
+        getUserById(id: $id) { id username email }
+        getUsers { id email }
+      }
+    `;
+
+    beforeEach(() => {
+      findOneMock.mockResolvedValue(alice);
+      findByIdMock.mockResolvedValue(alice);
+      findMock.mockResolvedValue([alice]);
+    });
+
+    it.each(["anonymous", "another account"])("keeps private fields out of profiles for %s", async (viewer) => {
+      verifyMock.mockReturnValue({
+        id: "507f1f77bcf86cd799439022",
+        username: "other-account",
+      });
+
+      const { createApolloServer } = await import("../../server");
+      const server = createApolloServer();
+      const response = await server.executeOperation(
+        { query: profileQuery, variables: { id: alice.id } },
+        { contextValue: viewer === "anonymous" ? {} : { req: signedInRequest } },
+      );
+      await server.stop();
+      const result = getSingleResult(response);
+
+      expect(result.errors).toBeUndefined();
+      expect(result.data).toEqual({
+        getUser: {
+          id: alice.id,
+          username: alice.username,
+          email: null,
+          token: null,
+          preferredLanguage: null,
+        },
+        getUserById: { id: alice.id, username: alice.username, email: null },
+        getUsers: [{ id: alice.id, email: null }],
+      });
+    });
+
+    it("resolves the signed-in account by ID even if the token has the old username", async () => {
+      verifyMock.mockReturnValue({ id: alice.id, username: "alice-old" });
+      const { createApolloServer } = await import("../../server");
+      const server = createApolloServer();
+      const response = await server.executeOperation(
+        { query: "{ me { id username email preferredLanguage } }" },
+        { contextValue: { req: signedInRequest } },
+      );
+      await server.stop();
+      const result = getSingleResult(response);
+
+      expect(result.errors).toBeUndefined();
+      expect(result.data?.me).toEqual({
+        id: alice.id,
+        username: alice.username,
+        email: alice.email,
+        preferredLanguage: alice.preferredLanguage,
+      });
+      expect(findByIdMock).toHaveBeenCalledWith(alice.id);
+      expect(findOneMock).not.toHaveBeenCalled();
+    });
+
+    it("renames the authenticated account and returns its updated session", async () => {
+      const account = { ...alice, password: "current-hash", save: saveMock };
+      verifyMock.mockReturnValue({ id: alice.id, username: "alice-old" });
+      compareMock.mockResolvedValue(true);
+      findByIdMock.mockResolvedValue(account);
+      findOneMock.mockResolvedValueOnce(null);
+      saveMock.mockResolvedValue(account);
+      signMock.mockReturnValue("updated-session");
+      const { createApolloServer } = await import("../../server");
+      const server = createApolloServer();
+      const response = await server.executeOperation({
+        query: `mutation Rename($input: UpdateProfileInput!) {
+          updateUser(updateProfileInput: $input) { id username email token }
+        }`,
+        variables: {
+          input: {
+            oldUsername: "alice-old",
+            newUsername: "alice-renamed",
+            email: alice.email,
+            oldPassword: "CurrentPassword1!",
+            newPassword: "",
+            confirmPassword: "",
+            profilePicture: alice.profilePicture,
+          },
+        },
+      }, { contextValue: { req: signedInRequest } });
+      await server.stop();
+      const result = getSingleResult(response);
+
+      expect(result.errors).toBeUndefined();
+      expect(result.data?.updateUser).toEqual({
+        id: alice.id,
+        username: "alice-renamed",
+        email: alice.email,
+        token: "updated-session",
+      });
+      expect(findByIdMock).toHaveBeenCalledWith(alice.id);
+      expect(compareMock).toHaveBeenCalledWith("CurrentPassword1!", "current-hash");
+      expect(saveMock).toHaveBeenCalledOnce();
+    });
+
+    it("preserves email when the owner opens their own profile", async () => {
+      verifyMock.mockReturnValue({ id: alice.id, username: "alice-old" });
+      const { createApolloServer } = await import("../../server");
+      const server = createApolloServer();
+      const response = await server.executeOperation(
+        { query: profileQuery, variables: { id: alice.id } },
+        { contextValue: { req: signedInRequest } },
+      );
+      await server.stop();
+      const result = getSingleResult(response);
+
+      expect(result.errors).toBeUndefined();
+      expect(result.data?.getUser).toMatchObject({
+        id: alice.id,
+        email: alice.email,
+        preferredLanguage: alice.preferredLanguage,
+      });
+    });
   });
 
   it("returns the same password reset response for unknown emails", async () => {

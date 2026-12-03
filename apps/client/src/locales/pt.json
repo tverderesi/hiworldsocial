@@ -29,6 +29,7 @@
     "username": "Nome de usuário"
   },
   "dialogs": {
+    "deleteError": "Não foi possível excluir. Tente novamente.",
     "deleteComment": "Excluir comentário",
     "deletePost": "Excluir publicação",
     "destructiveDescription": "Esta ação não pode ser desfeita."
@@ -68,6 +69,8 @@
     "title": "Nova publicação"
   },
   "profile": {
+    "title": "Perfil",
+    "notFound": "Perfil não encontrado.",
     "joined": "Entrou {{time}}",
     "selectAvatar": "Selecione um avatar",
     "selectNewAvatar": "Selecione um novo avatar"

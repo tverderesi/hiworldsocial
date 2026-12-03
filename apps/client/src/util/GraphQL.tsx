@@ -4,6 +4,7 @@ export const FETCH_POSTS_QUERY = gql`
   {
     getPosts {
       id
+      ownerId
       body
       createdAt
       username
@@ -12,6 +13,7 @@ export const FETCH_POSTS_QUERY = gql`
       profilePicture
       comments {
         id
+        ownerId
         createdAt
         username
         body
@@ -35,6 +37,7 @@ export const CREATE_POST_MUTATION = gql`
   mutation CreatePost($body: String!) {
     createPost(body: $body) {
       id
+      ownerId
       body
       createdAt
       username
@@ -42,6 +45,7 @@ export const CREATE_POST_MUTATION = gql`
       likeCount
       comments {
         id
+        ownerId
         createdAt
         username
         body
@@ -117,6 +121,7 @@ export const LIKE_POST = gql`
       id
       likes {
         id
+        createdAt
         username
         profilePicture
       }
@@ -137,12 +142,14 @@ export const GET_POST = gql`
   query GetPost($postId: ID!) {
     getPost(postId: $postId) {
       id
+      ownerId
       body
       createdAt
       username
       profilePicture
       comments {
         id
+        ownerId
         username
         createdAt
         body
@@ -164,14 +171,17 @@ export const CREATE_COMMENT_MUTATION = gql`
   mutation CreateComment($postId: String!, $body: String!) {
     createComment(postId: $postId, body: $body) {
       id
+      ownerId
       body
       createdAt
       username
       comments {
         id
+        ownerId
         username
         createdAt
         body
+        profilePicture
       }
       likes {
         id
@@ -189,12 +199,14 @@ export const DELETE_COMMENT_MUTATION = gql`
   mutation DeleteComment($postId: String!, $commentId: String!) {
     deleteComment(postId: $postId, commentId: $commentId) {
       id
+      ownerId
       body
       createdAt
       username
       profilePicture
       comments {
         id
+        ownerId
         username
         createdAt
         body
@@ -217,10 +229,19 @@ export const GET_USER_QUERY = gql`
     getUser(username: $username) {
       id
       username
-      email
       createdAt
       profilePicture
-      preferredLanguage
+    }
+  }
+`;
+
+export const GET_USER_BY_ID_QUERY = gql`
+  query GetUserById($id: ID!) {
+    getUserById(id: $id) {
+      id
+      username
+      createdAt
+      profilePicture
     }
   }
 `;

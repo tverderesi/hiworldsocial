@@ -18,7 +18,7 @@ export interface TokenUser {
   profilePicture: string;
 }
 
-export interface PublicUser {
+export interface AccountUser {
   id: string;
   username: string;
   email: string;
@@ -43,15 +43,12 @@ export interface UserShape {
 
 export type UserDocument = HydratedDocument<UserShape>;
 
-export type AuthUserPayload = PublicUser & {
-  id: string;
-  _id?: Types.ObjectId;
-  __v?: number;
+export type UserResolverResult = Omit<AccountUser, "email"> & {
+  email: string | null;
 };
 
-export type UserResolverResult = UserDocument | AuthUserPayload;
-
 export interface PostComment {
+  user?: Types.ObjectId | null;
   _id?: Types.ObjectId;
   id?: string;
   body: string;
@@ -75,7 +72,7 @@ export interface PostShape {
   profilePicture: string;
   comments: PostComment[];
   likes: PostLike[];
-  user: Types.ObjectId;
+  user?: Types.ObjectId | null;
 }
 
 export type PostDocument = HydratedDocument<PostShape>;

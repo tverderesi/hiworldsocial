@@ -1,7 +1,7 @@
 import { Button, Form } from "../components/ui/controls";
 import { useState, useContext } from "react";
 import { useMutation } from "@apollo/client/react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { useForm } from "../util/hooks";
@@ -12,7 +12,6 @@ import { getGraphQLErrors } from "../util/errors";
 export default function Login() {
   const { t } = useTranslation();
   const context = useContext(AuthContext);
-  const navigate = useNavigate();
   const [errors, setErrors] = useState({}) as any;
 
   const initialState = { username: "", password: "" };
@@ -25,7 +24,6 @@ export default function Login() {
   const [loginUser, { loading }] = useMutation<any>(LOGIN_USER, {
     update(_, { data: { login: userData } }) {
       context.login(userData);
-      navigate("/", { replace: true });
     },
     onError(err: any) {
       setErrors(getGraphQLErrors(err));

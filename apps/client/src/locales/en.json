@@ -29,6 +29,7 @@
     "username": "Username"
   },
   "dialogs": {
+    "deleteError": "Could not delete. Please try again.",
     "deleteComment": "Delete comment",
     "deletePost": "Delete post",
     "destructiveDescription": "This action cannot be undone."
@@ -68,6 +69,8 @@
     "title": "New Post"
   },
   "profile": {
+    "title": "Profile",
+    "notFound": "Profile not found.",
     "joined": "Joined {{time}}",
     "selectAvatar": "Select an Avatar",
     "selectNewAvatar": "Select a new Avatar"

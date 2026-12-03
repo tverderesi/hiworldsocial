@@ -9,6 +9,7 @@ const config: CodegenConfig = {
         contextType: "../types#GraphQLContext",
         mappers: {
           Post: "../types#PostDocument",
+          Comment: "../types#PostComment",
           User: "../types#UserResolverResult",
         },
       },

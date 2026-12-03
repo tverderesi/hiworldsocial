@@ -20,29 +20,37 @@ export default function Post({
     likeCount,
     commentCount,
     id,
+    ownerId,
     likes,
     profilePicture,
   },
 }: {
   post: any;
 }) {
-  const { user } = useContext(AuthContext) as any;
+  const { user } = useContext(AuthContext);
   const { showProfile, setShowProfile } = useDisplayProfile(false);
 
   return (
     <>
       <Card style={{ height: "100%" }} fluid key={username + createdAt}>
-        {showProfile && (
+        {showProfile && ownerId && (
           <Profile
             username={username}
-            key={username}
+            ownerId={ownerId}
+            key={ownerId}
             setProfileState={setShowProfile}
           />
         )}
         <Card.Content>
-          <SdkButton className="hiworld-post-avatar" aria-label={username} onClick={() => setShowProfile(true)}>
-            <img src={getPictureURL(profilePicture)} alt="" />
-          </SdkButton>
+          {ownerId ? (
+            <SdkButton className="hiworld-post-avatar" aria-label={username} onClick={() => setShowProfile(true)}>
+              <img src={getPictureURL(profilePicture)} alt="" />
+            </SdkButton>
+          ) : (
+            <span className="hiworld-post-avatar" style={{ cursor: "default" }}>
+              <img src={getPictureURL(profilePicture)} alt="" />
+            </span>
+          )}
 
           <Card.Header>{username}</Card.Header>
           <Link className="meta" to={`/posts/${id}`}>
@@ -76,7 +84,7 @@ export default function Post({
 
           <DeleteButton
             user={user}
-            username={username}
+            ownerId={ownerId}
             mutation={DELETE_POST}
             postId={id}
           />

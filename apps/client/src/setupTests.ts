@@ -11,3 +11,8 @@ if (!Element.prototype.getAnimations) {
     value: () => [],
   });
 }
+
+// The dialog scroll lock detects scrollbar-gutter support, which jsdom omits.
+if (typeof CSS !== 'undefined' && typeof CSS.supports !== 'function') {
+  Object.defineProperty(CSS, 'supports', { configurable: true, value: () => false });
+}

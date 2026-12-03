@@ -1,7 +1,8 @@
 import {
-  createAuthenticationError,
+  createForbiddenError,
   createUserInputError,
 } from "../../lib/graphqlErrors";
+import { Types } from "mongoose";
 import Post from "../../models/Post";
 import {
   GraphQLContext,
@@ -26,7 +27,7 @@ const commentsResolvers = {
       { postId, body }: CreateCommentArgs,
       context: GraphQLContext
     ) {
-      const { username, profilePicture } = checkAuth(context);
+      const { id, username, profilePicture } = checkAuth(context);
       const post = await Post.findById(postId);
 
       switch (true) {
@@ -43,6 +44,7 @@ const commentsResolvers = {
             body,
             profilePicture,
             username,
+            user: new Types.ObjectId(id),
             createdAt: new Date().toISOString(),
           });
 
@@ -56,7 +58,7 @@ const commentsResolvers = {
       { postId, commentId }: DeleteCommentArgs,
       context: GraphQLContext
     ) {
-      const { username } = checkAuth(context);
+      const { id } = checkAuth(context);
       const post = await Post.findById(postId);
 
       if (!post) {
@@ -70,8 +72,8 @@ const commentsResolvers = {
       switch (true) {
         case commentIdx === -1:
           throw createUserInputError("Comment not found!");
-        case post.comments[commentIdx]?.username !== username:
-          throw createAuthenticationError(
+        case post.comments[commentIdx]?.user?.toString() !== id:
+          throw createForbiddenError(
             "Action not allowed. Comment wasn't made by the authenticated user."
           );
         default:
