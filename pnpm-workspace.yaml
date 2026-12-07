@@ -2,3 +2,8 @@ packages:
   - "apps/*"
 onlyBuiltDependencies:
   - esbuild
+
+# Pin transitive security fixes that Dependabot could not resolve.
+overrides:
+  postcss: 8.5.23
+  "@babel/core": 7.29.6
