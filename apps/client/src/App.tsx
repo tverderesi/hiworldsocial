@@ -5,7 +5,7 @@ import "semantic-ui-css/semantic.min.css";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import ForgotPassword from "./pages/ForgotPassword";
+import { RequestPasswordResetPage } from "./features/password_reset";
 import MenuBar from "./components/MenuBar";
 import { AuthProvider } from "./context/auth";
 import AuthRoute from "./util/AuthRoute";
@@ -24,7 +24,7 @@ function App() {
           <Route path="/profile/editprofile" element={<EditProfile />} />
           {/* prettier-ignore */}
           <Route path='/login' element={<AuthRoute><Login /></AuthRoute>} />
-          <Route path="/forgot-password" element={<AuthRoute><ForgotPassword /></AuthRoute>} />
+          <Route path="/forgot-password" element={<AuthRoute><RequestPasswordResetPage /></AuthRoute>} />
           {/* prettier-ignore */}
           <Route path='/register' element={<AuthRoute><Register /></AuthRoute>} />
           <Route path="/reset-password" element={<AuthRoute><ResetPassword /></AuthRoute>} />
