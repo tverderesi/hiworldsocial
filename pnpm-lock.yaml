@@ -105,6 +105,9 @@ importers:
       semantic-ui-css:
         specifier: ^2.5.0
         version: 2.5.0
+      zod:
+        specifier: 4.3.6
+        version: 4.3.6
     devDependencies:
       '@graphql-codegen/cli':
         specifier: ^6.3.1

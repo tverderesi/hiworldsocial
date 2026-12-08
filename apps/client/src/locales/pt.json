@@ -37,6 +37,7 @@
   "forgotPassword": {
     "checkEmail": "Verifique seu e-mail",
     "description": "Informe seu e-mail e, se existir uma conta, você receberá um link para redefinir a senha.",
+    "requestFailed": "Não foi possível solicitar a redefinição de senha. Tente novamente.",
     "title": "Esqueci minha senha"
   },
   "home": {

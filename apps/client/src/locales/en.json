@@ -37,6 +37,7 @@
   "forgotPassword": {
     "checkEmail": "Check your email",
     "description": "Enter your email address and, if an account exists, you'll receive a password reset link.",
+    "requestFailed": "Could not request a password reset. Please try again.",
     "title": "Forgot Password"
   },
   "home": {
