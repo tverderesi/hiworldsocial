@@ -3,7 +3,7 @@
 `/forgot-password` composes the request page and uses the existing anonymous
 route gate. The form reads feature Context. Its hook owns input and transitions;
 the stateless service owns one GraphQL operation and parses returned data with
-the pure entity boundary. Apollo stays the shared GraphQL transport. No new
+the pure Zod entity boundary. Apollo stays the shared GraphQL transport. No new
 cache, endpoint, or client-side email policy is introduced.
 
 | State | Event / guard | Next state | Effect |
@@ -18,5 +18,4 @@ Invariants: never infer account existence; never call a real endpoint in tests;
 at most one active request per mounted form; previous feedback and input survive
 a retry while it is pending. The integration test exercises the routed page's
 public entry component with Apollo fixtures. The feature uses the existing
-English and Brazilian Portuguese catalogs. Whole-app Spanish configuration is
-outside this boundary; no partial locale is registered.
+English and Brazilian Portuguese catalogs. Whole-app Spanish and shared translation lint parity are separate migrations; no partial locale is registered.

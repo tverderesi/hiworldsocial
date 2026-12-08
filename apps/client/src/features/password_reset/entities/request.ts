@@ -1,27 +1,36 @@
-type FieldErrors = Readonly<Partial<Record<"email" | "general", string>>>;
+import { z } from "zod";
 
-export type Feedback =
-  | { kind: "confirmed"; message: string }
-  | { kind: "failed"; errors: FieldErrors };
+const messageSchema = z.string().refine((value) => value.trim().length > 0);
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
+const confirmationSchema = z.object({
+  requestPasswordReset: z.object({
+    success: z.literal(true),
+    message: messageSchema,
+  }),
+}).transform(({ requestPasswordReset }) => ({
+  kind: "confirmed" as const,
+  message: requestPasswordReset.message,
+}));
 
-export function readConfirmation(data: unknown): Extract<Feedback, { kind: "confirmed" }> | null {
-  if (!isRecord(data) || !isRecord(data.requestPasswordReset)) return null;
-  const { success, message } = data.requestPasswordReset;
-  return success === true && typeof message === "string" && message.trim()
-    ? { kind: "confirmed", message }
-    : null;
+const fieldErrorsSchema = z.object({
+  email: messageSchema.optional().catch(undefined),
+  general: messageSchema.optional().catch(undefined),
+}).transform(({ email, general }) => ({
+  ...(email === undefined ? {} : { email }),
+  ...(general === undefined ? {} : { general }),
+}));
+
+type Confirmation = z.infer<typeof confirmationSchema>;
+type FieldErrors = z.infer<typeof fieldErrorsSchema>;
+
+export type Feedback = Confirmation | { kind: "failed"; errors: FieldErrors };
+
+export function readConfirmation(data: unknown): Confirmation | null {
+  const parsed = confirmationSchema.safeParse(data);
+  return parsed.success ? parsed.data : null;
 }
 
 export function readFieldErrors(data: unknown): FieldErrors {
-  const errors: Partial<Record<"email" | "general", string>> = {};
-  if (!isRecord(data)) return errors;
-  for (const field of ["email", "general"] as const) {
-    const value = data[field];
-    if (typeof value === "string" && value.trim()) errors[field] = value;
-  }
-  return errors;
+  const parsed = fieldErrorsSchema.safeParse(data);
+  return parsed.success ? parsed.data : {};
 }
