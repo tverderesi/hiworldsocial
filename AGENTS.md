@@ -30,3 +30,10 @@ This file is for repo-wide guidance only. Put client-specific instructions in `a
 
 - Do not commit real secrets.
 - When adding required environment variables, update the appropriate app-level `.env.example` and nearby docs/config that describe that app.
+
+## Architecture, translations, and safety
+
+- Follow the shared [frontend guide](https://github.com/tverderesi/arch_docs/blob/main/frontend-architecture.md) and [backend guide](https://github.com/tverderesi/arch_docs/blob/main/backend-architecture.md) for edited features. Keep app-specific details in the scoped guides above; adopt architecture one tested slice at a time without changing unrelated behavior.
+- Preserve the existing Apollo state and GraphQL contract; do not introduce a second API cache. Validate data at entry, keep domain rules out of UI and resolvers, and document material state transitions and invariants.
+- Keep user-facing locale catalogs alphabetically ordered with matching keys and placeholders (English, Brazilian Portuguese, and Spanish as adoption progresses). Preserve existing locale identifiers and persisted preferences; map compatible replacements before adding a selector option.
+- Run `pnpm schema:check` and `pnpm build` in addition to `pnpm check` for changes spanning the public contract. Test auth, ownership, errors and client state with fixtures or disposable data; avoid live write smoke tests. Do not change production or merge-policy settings as a side effect of a feature PR.
