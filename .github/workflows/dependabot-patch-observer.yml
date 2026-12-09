@@ -18,7 +18,6 @@ jobs:
       actions: read
       contents: read
       pull-requests: read
-      statuses: read
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -96,10 +95,5 @@ jobs:
             }
             if (proofCount !== 1) return skip('the pnpm graph does not prove an isolated direct patch')
 
-            const { data: statuses } = await github.rest.repos.listCommitStatusesForRef({ ...repo, ref: head })
-            const preview = statuses.find(s => s.context === 'Vercel')
-            if (preview?.state !== 'success' || preview.creator?.id !== 35613825 ||
-                !/^https:\/\/vercel\.com\/tverderesis-projects\/hiworld\//.test(preview.target_url ?? '')) {
-              return skip('no successful trusted Vercel preview for the exact head')
-            }
+            // Preview deployments are disabled; the exact protected CI run is the gate.
             core.notice('Dry run: an authentic direct npm patch met every merge requirement. No merge requested.')
