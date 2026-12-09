@@ -27,3 +27,12 @@ same GraphQL operations and accept only structurally valid account data
 before updating session Context. The server remains the source of all
 credential and registration policy. Unrecognized failures show a generic
 localized message without disclosing account data.
+
+## Account menu
+
+Guest language changes remain local. For a signed-in account, local language
+changes immediately and server writes are serialized; the newest choice
+wins. Failed saves leave the local choice usable. A pending language reply
+cannot revive a signed-out session or replace a different account. Logout
+continues to remove the local token and clear the shared Apollo cache after a
+valid server response; a rejected request still clears local identity.

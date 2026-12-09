@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import Register from './Register';
-import { REGISTER_USER } from '../util/GraphQL';
+import { REGISTER_USER } from "../features/session/register-service";
 import { renderWithProviders } from '../test/test-utils';
 
 const mockedNavigate = vi.fn();

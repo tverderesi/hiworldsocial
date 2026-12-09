@@ -11,7 +11,8 @@ import en from "./locales/en.json";
 import es from "./locales/es.json";
 import pt from "./locales/pt.json";
 import { formatLegacyError } from "./locales/legacy-error-copy";
-import { LOGIN_USER, ME_QUERY } from "./util/GraphQL";
+import { LOGIN_USER } from "./features/session/login-service";
+import { ME_QUERY } from "./features/session/me-service";
 
 type Catalog = { [key: string]: string | Catalog };
 

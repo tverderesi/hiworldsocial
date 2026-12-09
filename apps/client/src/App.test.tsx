@@ -9,11 +9,11 @@ import { FETCH_POSTS_QUERY } from "./features/posts/feed-service";
 import { DELETE_POST } from "./features/posts/delete-post-service";
 import { CREATE_POST_MUTATION } from "./features/posts/create-post-service";
 import { GET_POST } from "./features/posts/detail-service";
-import {
-  GET_USER_BY_ID_QUERY, GET_USER_QUERY,
-  LOGIN_USER, ME_QUERY,
-  UPDATE_USER_MUTATION,
-} from "./util/GraphQL";
+import { GET_USER_BY_ID_QUERY } from "./features/profile/id-service";
+import { GET_USER_QUERY } from "./features/profile/username-service";
+import { LOGIN_USER } from "./features/session/login-service";
+import { ME_QUERY } from "./features/session/me-service";
+import { UPDATE_USER_MUTATION } from "./features/profile/edit-service";
 
 const postPath = "/posts/post-1";
 const profilePath = "/profile/editprofile";

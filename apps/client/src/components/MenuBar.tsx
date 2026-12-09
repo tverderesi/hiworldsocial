@@ -1,44 +1,26 @@
-import { useContext } from "react";
-import { useApolloClient, useMutation } from "@apollo/client/react";
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button as SdkButton } from "@ui-sdk/react/button";
-import { AuthContext } from "../context/auth";
-import { LOGOUT_USER, ME_QUERY, UPDATE_PREFERRED_LANGUAGE } from "../util/GraphQL";
 import { getPictureURL } from "../util/profilePictureDictionary";
 import { useDisplayProfile } from "../util/hooks";
 import Profile from "../pages/User";
-import { normalizeLanguage, setPreferredLanguage, SUPPORTED_LANGUAGES } from "../i18n";
+import { normalizeLanguage, SUPPORTED_LANGUAGES } from "../i18n";
+import { MenuAccountProvider, useMenuSession } from "../features/session/menu-store";
 import { LanguageSelect } from "./ui/controls";
 import { Image } from "./ui/layout";
 
 export default function MenuBar() {
+  return <MenuAccountProvider><MenuBarContent /></MenuAccountProvider>;
+}
+
+function MenuBarContent() {
   const { i18n, t } = useTranslation();
-  const client = useApolloClient();
-  const { user, login, logout } = useContext(AuthContext);
+  const { user, chooseLanguage, signOut } = useMenuSession();
   const { onClick, setShowProfile, showProfile } = useDisplayProfile(false);
-  const [logoutUser] = useMutation(LOGOUT_USER, {
-    onCompleted: async () => {
-      logout();
-      await client.clearStore();
-      client.writeQuery({ query: ME_QUERY, data: { me: null } });
-    },
-    onError: () => { logout(); },
-  });
-  const [updatePreferredLanguage] = useMutation<any>(UPDATE_PREFERRED_LANGUAGE, {
-    onCompleted: ({ updatePreferredLanguage: userData }) => login(userData),
-  });
   const languageOptions = SUPPORTED_LANGUAGES.map((value) => ({
     text: t(`languages.${value}`),
     value,
   }));
-
-  function onLanguageChange(value: string) {
-    const preferredLanguage = normalizeLanguage(value);
-    if (!preferredLanguage) return;
-    setPreferredLanguage(preferredLanguage);
-    if (user) void updatePreferredLanguage({ variables: { preferredLanguage } });
-  }
 
   const guestLinkStyle = { fontWeight: "bold" };
   const linkStyle = { ...guestLinkStyle, height: "7vh" };
@@ -55,7 +37,7 @@ export default function MenuBar() {
         <div className="item">
           <div style={{ display: "flex", alignItems: "center", gap: ".5rem" }}>
             <span>{t("languages.label")}</span>
-            <LanguageSelect label={t("languages.label")} compact onChange={onLanguageChange}
+            <LanguageSelect label={t("languages.label")} compact onChange={chooseLanguage}
               options={languageOptions} value={normalizeLanguage(i18n.language) ?? "en"} />
           </div>
         </div>
@@ -65,7 +47,7 @@ export default function MenuBar() {
               <Image src={getPictureURL(user.profilePicture)} avatar inline style={{ marginRight: ".5rem", height: "30px", width: "auto" }} />
               {user.username}
             </SdkButton>
-            <Link className="item" to="/login" style={linkStyle} onClick={() => { void logoutUser(); }}>
+            <Link className="item" to="/login" style={linkStyle} onClick={() => { void signOut(); }}>
               {t("actions.logout")}
             </Link>
           </>
