@@ -33,7 +33,7 @@ export function getSessionToken(context: GraphQLContext): string | null {
   return null;
 }
 
-export function generateToken(user: UserDocument): string {
+export function generateToken(user: Pick<AccountUser, "id" | "email" | "username" | "profilePicture">): string {
   const payload: TokenUser = {
     id: user.id,
     email: user.email,
