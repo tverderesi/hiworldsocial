@@ -90,6 +90,7 @@
   "resetPassword": {
     "invalidToken": "O link de redefinição é inválido ou expirou.",
     "passwordUpdated": "Senha atualizada",
+    "resetFailed": "Não foi possível redefinir sua senha. Tente novamente.",
     "title": "Redefinir senha"
   },
   "singlePost": {

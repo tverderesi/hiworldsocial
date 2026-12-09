@@ -90,6 +90,7 @@
   "resetPassword": {
     "invalidToken": "Reset link is invalid or expired.",
     "passwordUpdated": "Password updated",
+    "resetFailed": "Could not reset your password. Please try again.",
     "title": "Reset Password"
   },
   "singlePost": {
