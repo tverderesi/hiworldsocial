@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const countDocumentsMock = vi.fn();
 const findOneMock = vi.fn();
+const findPostsMock = vi.fn();
 const saveMock = vi.fn();
 const checkAuthMock = vi.fn();
 const findByIdMock = vi.fn();
@@ -23,7 +24,7 @@ vi.mock("../../models/Post", () => {
     default: Object.assign(PostMock, {
       countDocuments: countDocumentsMock,
       findOne: findOneMock,
-      find: vi.fn(),
+      find: findPostsMock,
       findById: findByIdMock,
     }),
   };
@@ -144,6 +145,45 @@ describe("post resolvers", () => {
       retryAfterSeconds: 30,
     });
     expect(saveMock).not.toHaveBeenCalled();
+  });
+
+  it("reads newest-first without authentication and keeps the missing-detail error", async () => {
+    const sort = vi.fn().mockResolvedValue([{ id: "new" }, { id: "old" }]);
+    findPostsMock.mockReturnValue({ sort });
+    findByIdMock.mockResolvedValue(null);
+    const { createApolloServer } = await import("../../server");
+    const server = createApolloServer();
+    const listed = getSingleResult(await server.executeOperation({ query: "{ getPosts { id } }" }));
+    const missing = getSingleResult(await server.executeOperation({
+      query: '{ getPost(postId: "missing") { id } }',
+    }));
+    await server.stop();
+    expect(listed.errors).toBeUndefined();
+    expect(listed.data?.getPosts).toEqual([{ id: "new" }, { id: "old" }]);
+    expect(sort).toHaveBeenCalledWith({ createdAt: -1 });
+    expect(checkAuthMock).not.toHaveBeenCalled();
+    expect(missing.data?.getPost).toBeNull();
+    expect(missing.errors?.[0]).toMatchObject({
+      message: "Post not found.", extensions: { code: "INTERNAL_SERVER_ERROR" },
+    });
+  });
+
+  it("toggles the signed-in username through GraphQL and keeps the existing missing-post error", async () => {
+    const post = { id: "post-1", likes: [{ username: "neighbor" }], save: saveMock };
+    findByIdMock.mockResolvedValueOnce(post).mockResolvedValueOnce(post).mockResolvedValueOnce(null);
+    const { createApolloServer } = await import("../../server");
+    const server = createApolloServer();
+    const operation = { query: 'mutation { likePost(postId: "post-1") { likes { username } likeCount } }' };
+    const added = getSingleResult(await server.executeOperation(operation));
+    const removed = getSingleResult(await server.executeOperation(operation));
+    const missing = getSingleResult(await server.executeOperation(operation));
+    await server.stop();
+    expect(added.data?.likePost).toEqual({ likes: [{ username: "neighbor" }, { username: "alice" }], likeCount: 2 });
+    expect(removed.data?.likePost).toEqual({ likes: [{ username: "neighbor" }], likeCount: 1 });
+    expect(missing.errors?.[0]).toMatchObject({
+      message: "Post doesn't exist.", extensions: { code: "BAD_USER_INPUT" },
+    });
+    expect(saveMock).toHaveBeenCalledTimes(2);
   });
 
   it("returns stable owner IDs for posts and comments without attributing legacy comments", async () => {
