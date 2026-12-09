@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useForm } from "../util/hooks";
 import { useMutation } from "@apollo/client/react";
 import { UPDATE_USER_MUTATION } from "../util/GraphQL";
+import { formatLegacyError } from "../locales/legacy-error-copy";
 import { getGraphQLErrors } from "../util/errors";
 import { Navigate, useNavigate } from "react-router-dom";
 import { AuthContext, type AuthUser } from "../context/auth";
@@ -36,7 +37,7 @@ function EditProfileForm({ user, login }: { user: AuthUser; login: (user: AuthUs
 
   const { onChange, onSubmit, values } = useForm(updateUser, initialState);
 
-  const [errors, setErrors] = useState({}) as any;
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const [changeUser, { loading }] = useMutation<any>(UPDATE_USER_MUTATION, {
     update(_, { data: { updateUser: userData } }) {
@@ -79,8 +80,8 @@ function EditProfileForm({ user, login }: { user: AuthUser; login: (user: AuthUs
       {Object.keys(errors)?.length > 0 && (
         <div className="ui error message">
           <ul className="list">
-            {Object.values(errors).map((value: any) => (
-              <li key={value}>{value}</li>
+            {Object.entries(errors).map(([field, value]) => (
+              <li key={field}>{formatLegacyError(value, i18n.resolvedLanguage, t)}</li>
             ))}
           </ul>
         </div>

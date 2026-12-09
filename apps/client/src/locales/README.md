@@ -18,6 +18,15 @@ picker saves with the form; the returned account preference is the saved value.
   delivery remains unchanged for other accounts. The public response does not
   disclose account existence or stored language.
 
+## Server errors shown in the UI
+
+Account forms and the new-post form receive legacy English detail strings.
+Spanish presentation maps the known account and post validation messages to
+catalog keys; unknown details use safe generic copy. The public profile uses
+generic Spanish failure copy rather than rendering a transport message. English
+and Portuguese presentation and the GraphQL response are unchanged. Password
+reset, comments, and delete errors already use feature-local UI copy.
+
 ## Verify
 
 Run `pnpm --filter @hiworld/client test src/i18n.test.tsx` to verify the language

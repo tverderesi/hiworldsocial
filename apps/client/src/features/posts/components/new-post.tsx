@@ -4,11 +4,21 @@ import { useTranslation } from 'react-i18next';
 
 import { useFeed } from "../store";
 import { MAX_POST_BODY_LENGTH } from "../entities/write";
-import { getGraphQLErrorMessage } from "../../../util/errors";
+import { formatLegacyError } from "../../../locales/legacy-error-copy";
+import { getGraphQLErrors, getGraphQLErrorMessage } from "../../../util/errors";
 
 export default function NewPost() {
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
   const { createPost: { body, setBody, error, submit } } = useFeed();
+
+  function errorCopy() {
+    if (i18n.resolvedLanguage !== "es") {
+      return `${getGraphQLErrorMessage(error) ?? ""}${t("newPost.errorSuffix")}`;
+    }
+    const fields = getGraphQLErrors(error);
+    if (fields.rateLimit) return t("errors.postRateLimit");
+    return formatLegacyError(fields.body ?? getGraphQLErrorMessage(error), "es", t);
+  }
 
   return (
     <>
@@ -29,7 +39,7 @@ export default function NewPost() {
                     fontWeight: '400',
                   }}
                 >
-                  {getGraphQLErrorMessage(error)}{t("newPost.errorSuffix")}
+                  {errorCopy()}
                 </p>
               )}
             </Card.Header>

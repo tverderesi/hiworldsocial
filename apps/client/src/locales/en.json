@@ -18,6 +18,7 @@
     "sendResetLink": "Send Reset Link"
   },
   "comments": {
+    "count_many": "{{count}} Comments",
     "count_one": "{{count}} Comment",
     "count_other": "{{count}} Comments"
   },
@@ -33,6 +34,26 @@
     "deleteError": "Could not delete. Please try again.",
     "deletePost": "Delete post",
     "destructiveDescription": "This action cannot be undone."
+  },
+  "errors": {
+    "authenticationRequired": "Sign in again to continue.",
+    "emailInvalid": "Enter a valid email address.",
+    "emailRequired": "Enter your email address.",
+    "emailTaken": "This email address is already registered.",
+    "languageUnsupported": "This language is not supported.",
+    "passwordComplexity": "Use at least one uppercase letter, one lowercase letter, one number, and one symbol.",
+    "passwordMismatch": "The passwords do not match.",
+    "passwordRequired": "Enter your password.",
+    "passwordRequiredNoSpaces": "Enter a password without spaces.",
+    "postEmpty": "Write something before posting.",
+    "postRateLimit": "You’ve posted too often. Try again shortly.",
+    "postTooLong": "Your post is too long.",
+    "profileLoad": "Could not load the profile. Please try again.",
+    "tryAgain": "Something went wrong. Please try again.",
+    "userNotFound": "User not found.",
+    "usernameRequired": "Enter a username.",
+    "usernameTaken": "This username is already taken.",
+    "wrongCredentials": "Wrong credentials."
   },
   "forgotPassword": {
     "checkEmail": "Check your email",
@@ -56,6 +77,7 @@
     "likedThisPlural": "liked this.",
     "likedThisSingular": "liked this.",
     "nobody": "Nobody Liked This",
+    "others_many": "{{count}} other people",
     "others_one": "{{count}} other person",
     "others_other": "{{count}} other people",
     "you": "You",
