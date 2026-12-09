@@ -8,7 +8,7 @@ const emailPattern =
 const passwordPattern =
   /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
 
-export const MAX_POST_BODY_LENGTH = 512;
+export { MAX_POST_BODY_LENGTH, validatePostBody } from "../features/posts/domain/post-body";
 
 const usernameSchema = z.object({
   username: z
@@ -77,17 +77,6 @@ const registerSchema = z
     path: ["confirmPassword"],
   });
 
-const postBodySchema = z.object({
-  body: z
-    .string()
-    .trim()
-    .min(1, "Post body must not be empty")
-    .max(
-      MAX_POST_BODY_LENGTH,
-      `Post body must not be longer than ${MAX_POST_BODY_LENGTH} characters`
-    ),
-});
-
 function toValidationResult(
   result: z.ZodSafeParseResult<Record<string, unknown>>
 ): ValidationResult {
@@ -144,8 +133,4 @@ export function validateEmail(email: string): ValidationResult {
 
 export function validatePassword(password: string): ValidationResult {
   return toValidationResult(passwordSchema.safeParse({ password }));
-}
-
-export function validatePostBody(body: string): ValidationResult {
-  return toValidationResult(postBodySchema.safeParse({ body }));
 }

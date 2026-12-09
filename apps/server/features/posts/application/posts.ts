@@ -1,7 +1,10 @@
-import { PostsFailure } from "../domain/failures";
+import { InvalidPostBody, PostsFailure } from "../domain/failures";
+
+import { validatePostBody } from "../domain/post-body";
 
 type Actor = Readonly<{ id: string; username: string; profilePicture: string }>;
 type NewLike = Readonly<{ username: string; profilePicture: string; createdAt: string }>;
+type NewPost = NewLike & Readonly<{ authorId: string; body: string }>;
 type NewComment = NewLike & Readonly<{ authorId: string; body: string }>;
 
 export type LikeEdit = { kind: "remove"; username: string } | { kind: "add"; like: NewLike };
@@ -19,6 +22,8 @@ export interface CommentsEditor<TPost> {
 }
 
 export interface PostsPorts<TPost> {
+  createPost(post: NewPost): Promise<TPost>;
+  postForDeletion(id: string): Promise<{ ownerId: string | null; remove(): Promise<void> } | null>;
   listNewest(): Promise<TPost[]>;
   find(id: string): Promise<TPost | null>;
   editLikes(id: string): Promise<LikesEditor<TPost> | null>;
@@ -28,8 +33,25 @@ export interface PostsPorts<TPost> {
 export function createPostsUseCases<TPost>(
   repository: PostsPorts<TPost>,
   now: () => string,
+  checkPostRate: (id: string) => Promise<void>,
 ) {
   return {
+    async createPost(body: string, actor: Actor) {
+      const validation = validatePostBody(body);
+      if (!validation.valid) throw new InvalidPostBody(validation.errors);
+      await checkPostRate(actor.id);
+      return repository.createPost({
+        body, authorId: actor.id, username: actor.username,
+        profilePicture: actor.profilePicture, createdAt: now(),
+      });
+    },
+    async deletePost(id: string, actor: Pick<Actor, "id">) {
+      const original = await repository.postForDeletion(id);
+      if (!original) throw new PostsFailure("missing-delete-post");
+      if (original.ownerId !== actor.id) throw new PostsFailure("foreign-post");
+      await original.remove();
+      return "Post deleted successfully.";
+    },
     listPosts: () => repository.listNewest(),
     async findPost(id: string) {
       const post = await repository.find(id);

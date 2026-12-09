@@ -2,8 +2,21 @@ import { Types } from "mongoose";
 import Post from "../../../models/Post";
 import type { PostDocument } from "../../../types";
 import type { PostsPorts } from "../application/posts";
+import type { RecentPosts } from "../application/post-rate-limit";
 
 export const mongoPosts: PostsPorts<PostDocument> = {
+  async createPost({ authorId, ...fields }) {
+    const post = new Post({ ...fields, user: authorId });
+    return post.save();
+  },
+  async postForDeletion(id) {
+    const post = await Post.findById(id);
+    if (!post) return null;
+    return {
+      ownerId: post.user?.toString() ?? null,
+      async remove() { await post.deleteOne(); },
+    };
+  },
   async listNewest() {
     return Post.find().sort({ createdAt: -1 });
   },
@@ -46,5 +59,17 @@ export const mongoPosts: PostsPorts<PostDocument> = {
         return post;
       },
     };
+  },
+};
+
+export const recentMongoPosts: RecentPosts = {
+  async countSince(user, since) {
+    return Post.countDocuments({ user, createdAt: { $gte: since } });
+  },
+  async oldestSince(user, since) {
+    const oldest = await Post.findOne({ user, createdAt: { $gte: since } })
+      .sort({ createdAt: 1 })
+      .select({ createdAt: 1 });
+    return oldest?.createdAt;
   },
 };

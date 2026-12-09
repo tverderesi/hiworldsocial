@@ -2,17 +2,17 @@
 
 GraphQL verifies sessions in the existing resolvers and maps application
 failures to the existing public errors. This feature owns public feed/detail
-reads, authenticated likes and comment writes. Application use cases use
+reads, post creation/deletion, authenticated likes and comment writes. Application use cases use
 narrow ports and a clock; the Mongo adapter owns read ordering, ObjectId
 conversion, and persistence. The read ports and use cases are testable without
-GraphQL or MongoDB. Creating and deleting the post itself, including its
-existing rate limit, still use the legacy resolver; this slice does not change
-them.
+GraphQL or MongoDB. The rate check uses the existing per-account time window with an injected clock.
 
 | Operation | State / guard | Result |
 | --- | --- | --- |
 | Get feed | Public read | Newest-first posts from Mongo. |
 | Get detail | Missing record | Existing GraphQL missing-post error. |
+| Create post | Signed in, body valid, below quota | Persist the submitted body and verified creator. |
+| Delete post | Signed-in ID matches the stored owner | Delete the record. |
 | Toggle like | Signed in, current username has no like | Append that username and its profile picture with a timestamp, then save. |
 | Toggle like | Signed in, current username has one or more likes | Remove the matching entries, then save. |
 | Create comment | Signed in, non-blank body, post exists | Prepend with the verified actor's ID and save. |
@@ -34,3 +34,8 @@ Example operations: `{ getPosts { id body likeCount } }`,
 from the exported GraphQL schema. Writes require a signed-in actor. Missing
 write targets map to `BAD_USER_INPUT`; deletion by a nonowner maps to
 `FORBIDDEN`.
+
+Post creation retains the existing non-atomic check-then-save rate limit.
+Invalid input maps to `BAD_USER_INPUT`, cross-account deletion to
+`FORBIDDEN`, and rate limiting to `TOO_MANY_REQUESTS` with the existing
+retry-after extension. The transport and environment contract are unchanged.
