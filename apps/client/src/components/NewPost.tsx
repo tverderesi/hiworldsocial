@@ -3,7 +3,8 @@ import { Button, Form } from "./ui/controls";
 import { Card } from "./ui/layout";
 import { useTranslation } from 'react-i18next';
 
-import { CREATE_POST_MUTATION, FETCH_POSTS_QUERY } from '../util/GraphQL';
+import { CREATE_POST_MUTATION } from '../util/GraphQL';
+import { FETCH_POSTS_QUERY } from '../features/posts/feed-service';
 import { getGraphQLErrorMessage } from '../util/errors';
 import { useForm } from '../util/hooks';
 

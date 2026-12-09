@@ -1,18 +1,16 @@
-import { useQuery } from "@apollo/client/react";
 import { useContext } from "react";
-import { Card, Container, Grid } from "../components/ui/layout";
+import { Card, Container, Grid } from "../../../components/ui/layout";
 import { useTranslation } from "react-i18next";
-import Ad from "../components/Ad";
-import NewPost from "../components/NewPost";
-import Post from "../components/Post";
-import { AuthContext } from "../context/auth";
-import { FETCH_POSTS_QUERY } from "../util/GraphQL";
+import Ad from "../../../components/Ad";
+import NewPost from "../../../components/NewPost";
+import PostCard from "../components/post-card";
+import { AuthContext } from "../../../context/auth";
+import { FeedProvider, useFeed } from "../store";
 import { Outlet } from "react-router-dom";
 
-function Home() {
+function FeedContent() {
   const { t } = useTranslation();
-  const { loading, data } = useQuery<any>(FETCH_POSTS_QUERY); //can't destructure here or else TS will scream
-  const posts = data?.getPosts;
+  const { loading, posts } = useFeed();
   const { user } = useContext(AuthContext);
 
   return (
@@ -60,9 +58,9 @@ function Home() {
             </Grid.Column>
           ) : (
             posts &&
-            posts.map((post: any) => (
+            posts.map((post) => (
               <Grid.Column style={{ marginBottom: "2rem" }} key={post.id}>
-                <Post post={post} />
+                <PostCard post={post} />
               </Grid.Column>
             ))
           )}
@@ -72,4 +70,6 @@ function Home() {
   );
 }
 
-export default Home;
+export function FeedPage() {
+  return <FeedProvider><FeedContent /></FeedProvider>;
+}

@@ -2,14 +2,13 @@ import "./App.css";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 // Keep the existing visual stylesheet; interactive components use UI SDK.
 import "semantic-ui-css/semantic.min.css";
-import Home from "./pages/Home";
+import { FeedPage, PostPage } from "./features/posts";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import { CompletePasswordResetPage, RequestPasswordResetPage } from "./features/password_reset";
 import MenuBar from "./components/MenuBar";
 import { AuthProvider } from "./context/auth";
 import AuthRoute from "./util/AuthRoute";
-import SinglePost from "./pages/SinglePost";
 import PostProfileRoute from "./pages/PostProfileRoute";
 
 import { EditProfile } from "./pages/EditProfile";
@@ -19,7 +18,7 @@ function App() {
       <Router>
         <MenuBar />
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<FeedPage />} />
           <Route path="/profile/editprofile" element={<EditProfile />} />
           {/* prettier-ignore */}
           <Route path='/login' element={<AuthRoute><Login /></AuthRoute>} />
@@ -27,7 +26,7 @@ function App() {
           {/* prettier-ignore */}
           <Route path='/register' element={<AuthRoute><Register /></AuthRoute>} />
           <Route path="/reset-password" element={<AuthRoute><CompletePasswordResetPage /></AuthRoute>} />
-          <Route path="/posts/:id" element={<SinglePost />}>
+          <Route path="/posts/:id" element={<PostPage />}>
             <Route path="profile/:username" element={<PostProfileRoute />} />
             <Route path="profile/by-id/:ownerId" element={<PostProfileRoute />} />
           </Route>

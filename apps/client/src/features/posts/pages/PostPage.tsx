@@ -1,29 +1,26 @@
-import { useQuery } from "@apollo/client/react";
 import moment from "moment";
 import { Outlet, useNavigate, useParams } from "react-router-dom";
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
-import spinner from "../atoms/3-dots-bounce.svg";
-import { Grid, Container, Card } from "../components/ui/layout";
-import { LikeButton } from "../atoms/LikeButton";
-import Comments from "../components/Comments";
-import { DELETE_POST, GET_POST } from "../util/GraphQL";
-import { AuthContext } from "../context/auth";
-import { LikeLine } from "../atoms/LikeLine";
-import { DeleteButton } from "../atoms/DeleteButton";
-import { getPictureURL } from "../util/profilePictureDictionary";
-import { LikePictures } from "../atoms/LikePictures";
-import { PostProfileLink } from "../components/PostProfileLink";
+import spinner from "../../../atoms/3-dots-bounce.svg";
+import { Grid, Container, Card } from "../../../components/ui/layout";
+import { LikeButton } from "../../../atoms/LikeButton";
+import Comments from "../../../components/Comments";
+import { DELETE_POST } from "../../../util/GraphQL";
+import { PostProvider, usePost } from "../store";
+import { AuthContext } from "../../../context/auth";
+import { LikeLine } from "../../../atoms/LikeLine";
+import { DeleteButton } from "../../../atoms/DeleteButton";
+import { getPictureURL } from "../../../util/profilePictureDictionary";
+import { LikePictures } from "../../../atoms/LikePictures";
+import { PostProfileLink } from "../../../components/PostProfileLink";
 
-export default function SinglePost() {
+function PostContent() {
   const { t } = useTranslation();
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  const { id } = useParams();
-
-  const { loading, data } = useQuery<any>(GET_POST, { variables: { postId: id } });
-  const post = data?.getPost;
+  const { loading, post } = usePost();
 
   const authorAvatar = post && (
     <img
@@ -160,4 +157,9 @@ export default function SinglePost() {
       )}
     </Container>
   );
+}
+
+export function PostPage() {
+  const { id } = useParams();
+  return <PostProvider postId={id}><PostContent /></PostProvider>;
 }
