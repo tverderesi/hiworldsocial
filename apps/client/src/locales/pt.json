@@ -1,11 +1,11 @@
 {
   "actions": {
-    "close": "Fechar",
     "addComment": "Adicionar comentário",
     "backToLogin": "Voltar ao login",
     "cancel": "Cancelar",
-    "confirm": "Confirmar",
+    "close": "Fechar",
     "commentOnPost": "Comentar na publicação",
+    "confirm": "Confirmar",
     "editProfile": "Editar perfil",
     "goToLogin": "Ir para o login",
     "likePost": "Curtir publicação",
@@ -29,8 +29,8 @@
     "username": "Nome de usuário"
   },
   "dialogs": {
-    "deleteError": "Não foi possível excluir. Tente novamente.",
     "deleteComment": "Excluir comentário",
+    "deleteError": "Não foi possível excluir. Tente novamente.",
     "deletePost": "Excluir publicação",
     "destructiveDescription": "Esta ação não pode ser desfeita."
   },
@@ -46,6 +46,7 @@
   },
   "languages": {
     "en": "Inglês",
+    "es": "Espanhol",
     "label": "Idioma",
     "pt": "Português"
   },
@@ -70,11 +71,11 @@
     "title": "Nova publicação"
   },
   "profile": {
-    "title": "Perfil",
-    "notFound": "Perfil não encontrado.",
     "joined": "Entrou {{time}}",
+    "notFound": "Perfil não encontrado.",
     "selectAvatar": "Selecione um avatar",
-    "selectNewAvatar": "Selecione um novo avatar"
+    "selectNewAvatar": "Selecione um novo avatar",
+    "title": "Perfil"
   },
   "profileForm": {
     "confirmNewPassword": "Confirmar nova senha",

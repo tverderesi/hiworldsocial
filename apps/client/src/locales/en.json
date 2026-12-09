@@ -1,11 +1,11 @@
 {
   "actions": {
-    "close": "Close",
     "addComment": "Add Comment",
     "backToLogin": "Back to login",
     "cancel": "Cancel",
-    "confirm": "Confirm",
+    "close": "Close",
     "commentOnPost": "Comment on post",
+    "confirm": "Confirm",
     "editProfile": "Edit Profile",
     "goToLogin": "Go to login",
     "likePost": "Like Post",
@@ -29,8 +29,8 @@
     "username": "Username"
   },
   "dialogs": {
-    "deleteError": "Could not delete. Please try again.",
     "deleteComment": "Delete comment",
+    "deleteError": "Could not delete. Please try again.",
     "deletePost": "Delete post",
     "destructiveDescription": "This action cannot be undone."
   },
@@ -46,6 +46,7 @@
   },
   "languages": {
     "en": "English",
+    "es": "Spanish",
     "label": "Language",
     "pt": "Portuguese"
   },
@@ -70,11 +71,11 @@
     "title": "New Post"
   },
   "profile": {
-    "title": "Profile",
-    "notFound": "Profile not found.",
     "joined": "Joined {{time}}",
+    "notFound": "Profile not found.",
     "selectAvatar": "Select an Avatar",
-    "selectNewAvatar": "Select a new Avatar"
+    "selectNewAvatar": "Select a new Avatar",
+    "title": "Profile"
   },
   "profileForm": {
     "confirmNewPassword": "Confirm New Password",

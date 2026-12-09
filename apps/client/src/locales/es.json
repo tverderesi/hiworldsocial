@@ -1,0 +1,104 @@
+{
+  "actions": {
+    "addComment": "Añadir comentario",
+    "backToLogin": "Volver al inicio de sesión",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "commentOnPost": "Comentar la publicación",
+    "confirm": "Confirmar",
+    "editProfile": "Editar perfil",
+    "goToLogin": "Ir al inicio de sesión",
+    "likePost": "Me gusta",
+    "login": "iniciar sesión",
+    "logout": "cerrar sesión",
+    "register": "registrarse",
+    "resetPassword": "Restablecer contraseña",
+    "saveChanges": "Guardar cambios",
+    "send": "Enviar",
+    "sendResetLink": "Enviar enlace de restablecimiento"
+  },
+  "comments": {
+    "count_one": "{{count}} comentario",
+    "count_other": "{{count}} comentarios"
+  },
+  "common": {
+    "email": "Correo electrónico",
+    "error": "Error: {{message}}",
+    "loading": "Cargando...",
+    "password": "Contraseña",
+    "username": "Nombre de usuario"
+  },
+  "dialogs": {
+    "deleteComment": "Eliminar comentario",
+    "deleteError": "No se pudo eliminar. Inténtalo de nuevo.",
+    "deletePost": "Eliminar publicación",
+    "destructiveDescription": "Esta acción no se puede deshacer."
+  },
+  "forgotPassword": {
+    "checkEmail": "Revisa tu correo",
+    "description": "Introduce tu correo electrónico. Si existe una cuenta asociada, recibirás un enlace para restablecer tu contraseña.",
+    "requestFailed": "No se pudo solicitar el restablecimiento de la contraseña. Inténtalo de nuevo.",
+    "title": "Olvidé mi contraseña"
+  },
+  "home": {
+    "loadingPosts": "Cargando publicaciones",
+    "recentPosts": "Publicaciones recientes"
+  },
+  "languages": {
+    "en": "Inglés",
+    "es": "Español",
+    "label": "Idioma",
+    "pt": "Portugués"
+  },
+  "likes": {
+    "and": "y",
+    "likedBy": "Les gusta a {{names}}.",
+    "likedThisPlural": "indicaron que les gusta esto.",
+    "likedThisSingular": "indicó que le gusta esto.",
+    "nobody": "A nadie le gusta esto",
+    "others_one": "{{count}} persona más",
+    "others_other": "{{count}} personas más",
+    "you": "Tú",
+    "youLiked": "Te gusta esto."
+  },
+  "newComment": {
+    "error": "No se pudo añadir el comentario.",
+    "placeholder": "Añade tu comentario"
+  },
+  "newPost": {
+    "errorSuffix": "!",
+    "placeholder": "¡Saluda al mundo!",
+    "title": "Nueva publicación"
+  },
+  "profile": {
+    "joined": "Se unió {{time}}",
+    "notFound": "No se encontró el perfil.",
+    "selectAvatar": "Selecciona un avatar",
+    "selectNewAvatar": "Selecciona un nuevo avatar",
+    "title": "Perfil"
+  },
+  "profileForm": {
+    "confirmNewPassword": "Confirmar nueva contraseña",
+    "newPassword": "Nueva contraseña",
+    "newUsername": "Nuevo nombre de usuario (déjalo en blanco si no quieres cambiarlo)",
+    "oldPassword": "Contraseña actual",
+    "title": "Editar perfil"
+  },
+  "register": {
+    "confirmPassword": "Confirmar contraseña",
+    "title": "Registro"
+  },
+  "resetPassword": {
+    "invalidToken": "El enlace para restablecer la contraseña no es válido o ha caducado.",
+    "passwordUpdated": "Contraseña actualizada",
+    "resetFailed": "No se pudo restablecer tu contraseña. Inténtalo de nuevo.",
+    "title": "Restablecer contraseña"
+  },
+  "singlePost": {
+    "loading": "Cargando publicación",
+    "notFound": "No se encontró la publicación."
+  },
+  "welcome": {
+    "ad": "¡Descubre de qué habla nuestra comunidad ahora mismo!"
+  }
+}

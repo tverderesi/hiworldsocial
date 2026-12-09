@@ -1,18 +1,20 @@
 import i18n from "i18next";
 import moment from "moment";
+import "moment/dist/locale/es";
 import "moment/dist/locale/pt-br";
 import { initReactI18next } from "react-i18next";
 
 import en from "./locales/en.json";
+import es from "./locales/es.json";
 import pt from "./locales/pt.json";
 
 export const LANGUAGE_STORAGE_KEY = "hiworld.preferredLanguage";
-export const SUPPORTED_LANGUAGES = ["en", "pt"] as const;
+export const SUPPORTED_LANGUAGES = ["en", "pt", "es"] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
-function normalizeLanguage(language?: string | null): SupportedLanguage | null {
+export function normalizeLanguage(language?: string | null): SupportedLanguage | null {
   const normalized = language?.toLowerCase().split("-")[0];
-  return normalized === "pt" || normalized === "en" ? normalized : null;
+  return SUPPORTED_LANGUAGES.find((supported) => supported === normalized) ?? null;
 }
 
 export function getStoredLanguage(): SupportedLanguage | null {
@@ -29,12 +31,20 @@ export function getOsLanguage(): SupportedLanguage {
 }
 
 export function setPreferredLanguage(language: SupportedLanguage) {
-  window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
-  void i18n.changeLanguage(language);
+  const normalized = normalizeLanguage(language);
+  if (!normalized) return;
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, normalized);
+  } catch {
+    // Keep the in-session choice usable if storage is disabled.
+  }
+  void i18n.changeLanguage(normalized);
 }
 
-function setMomentLocale(language: SupportedLanguage) {
-  moment.locale(language === "pt" ? "pt-br" : "en");
+function syncLocale(language: string) {
+  const normalized = normalizeLanguage(language) ?? "en";
+  moment.locale(normalized === "pt" ? "pt-br" : normalized);
+  document.documentElement.lang = normalized === "pt" ? "pt-BR" : normalized;
 }
 
 i18n.use(initReactI18next).init({
@@ -50,15 +60,16 @@ i18n.use(initReactI18next).init({
     en: {
       translation: en,
     },
+    es: {
+      translation: es,
+    },
     pt: {
       translation: pt,
     },
   },
 });
 
-setMomentLocale(i18n.language === "pt" ? "pt" : "en");
-i18n.on("languageChanged", (language) => {
-  setMomentLocale(language === "pt" ? "pt" : "en");
-});
+syncLocale(i18n.language);
+i18n.on("languageChanged", syncLocale);
 
 export default i18n;
