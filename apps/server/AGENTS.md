@@ -27,7 +27,8 @@ This file applies only to `apps/server`. See the root `AGENTS.md` for workspace-
 - `index.ts` loads env, connects Mongoose, then starts the Apollo/Express app from `server.ts`.
 - `server.ts` creates the Apollo Server, Express middleware, CORS config, and GraphQL context containing optional `req` and `res`.
 - Schema text lives in `graphql/schema.graphql`; `graphql/typeDefs.ts` loads it for runtime.
-- Resolver modules live under `graphql/resolvers`, with `graphql/resolvers/index.ts` composing Query and Mutation maps.
+- Resolver adapters live under `graphql/resolvers`, with `graphql/resolvers/index.ts` composing Query and Mutation maps. Keep reads, writes, and policies in the owning feature under `features/`; use feature READMEs for states and invariants.
+- Put repository and provider implementations in feature-local infrastructure. Application code accepts narrow ports plus the verified actor, and must not import Apollo, Mongoose, or transport request types.
 - Mongoose models live under `models`; shared GraphQL/domain types live in `types.ts`.
 - Generated resolver types in `graphql/generated.ts` are codegen output and are ignored by ESLint.
 
