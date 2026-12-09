@@ -1,5 +1,4 @@
 import bcrypt from "bcryptjs";
-import { createHash, randomBytes } from "node:crypto";
 import "dotenv/config";
 import { accountReads } from "../../features/accounts/composition";
 
@@ -8,8 +7,6 @@ import {
   toAccountUser,
 } from "../../lib/auth";
 import { createUserInputError } from "../../lib/graphqlErrors";
-import { sendEmail } from "../../lib/email";
-import { checkRateLimit } from "../../lib/rateLimit";
 import User from "../../models/User";
 import type { GraphQLContext } from "../../types";
 import {
@@ -57,81 +54,11 @@ interface UserArgs {
   username: string;
 }
 
-interface PasswordResetRequestArgs {
-  email: string;
-}
-
-interface ResetPasswordArgs {
-  token: string;
-  password: string;
-  confirmPassword: string;
-}
-
 interface UpdatePreferredLanguageArgs {
   preferredLanguage: string;
 }
 
-const PASSWORD_RESET_TTL_MS = 1000 * 60 * 30;
-const PASSWORD_RESET_ACCOUNT_WINDOW_MS = 1000 * 60 * 15;
-const PASSWORD_RESET_ACCOUNT_MAX_REQUESTS = 3;
-const PASSWORD_RESET_IP_WINDOW_MS = 1000 * 60 * 15;
-const PASSWORD_RESET_IP_MAX_REQUESTS = 5;
-const PASSWORD_RESET_SUCCESS_MESSAGE =
-  "If an account exists for that email, a password reset link has been sent.";
-const PASSWORD_RESET_COMPLETED_MESSAGE =
-  "Your password has been reset. You can now log in with the new password.";
 const SUPPORTED_LANGUAGES = new Set(["en", "pt", "es"]);
-
-function hashResetToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
-}
-
-function getPasswordResetBaseUrl(): string {
-  return (
-    process.env.PASSWORD_RESET_URL_BASE ??
-    process.env.CLIENT_URL ??
-    process.env.APP_URL ??
-    "http://hiworld.social"
-  );
-}
-
-function getClientAddress(context: GraphQLContext): string {
-  const forwardedFor = context.req?.headers?.["x-forwarded-for"];
-  const candidate = Array.isArray(forwardedFor)
-    ? forwardedFor[0]
-    : forwardedFor;
-
-  return candidate?.split(",")[0]?.trim() || "unknown";
-}
-
-async function sendPasswordResetEmail(email: string, token: string, language?: string | null) {
-  const resetUrl = new URL("/reset-password", getPasswordResetBaseUrl());
-  resetUrl.searchParams.set("token", token);
-
-  const message = language === "es"
-    ? {
-      subject: "Restablece tu contraseña de Hey World",
-      html: `
-        <p>Solicitaste restablecer la contraseña de tu cuenta de Hey World.</p>
-        <p><a href="${resetUrl.toString()}">Restablecer contraseña</a></p>
-        <p>Este enlace caduca en 30 minutos. Si no lo solicitaste, puedes ignorar este correo.</p>
-      `,
-    }
-    : {
-      subject: "Reset your Hey World password",
-      html: `
-        <p>You requested a password reset for your Hey World account.</p>
-        <p><a href="${resetUrl.toString()}">Reset your password</a></p>
-        <p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>
-      `,
-    };
-
-  await sendEmail({ to: email, ...message });
-}
-
-function toError(error: unknown): Error {
-  return error instanceof Error ? error : new Error(String(error));
-}
 
 function getViewerId(context: GraphQLContext): string | null {
   try {
@@ -173,132 +100,6 @@ const usersResolvers = {
 
     logout() {
       return true;
-    },
-
-    async requestPasswordReset(
-      _: unknown,
-      { email }: PasswordResetRequestArgs,
-      context: GraphQLContext
-    ) {
-      const normalizedEmail = email.trim().toLowerCase();
-      const { valid } = validateEmail(normalizedEmail);
-
-      if (!checkRateLimit({
-        key: `password-reset-ip:${getClientAddress(context)}`,
-        windowMs: PASSWORD_RESET_IP_WINDOW_MS,
-        maxRequests: PASSWORD_RESET_IP_MAX_REQUESTS,
-      })) {
-        return {
-          success: true,
-          message: PASSWORD_RESET_SUCCESS_MESSAGE,
-        };
-      }
-
-      if (!valid) {
-        return {
-          success: true,
-          message: PASSWORD_RESET_SUCCESS_MESSAGE,
-        };
-      }
-
-      const user = await User.findOne({ email: normalizedEmail });
-
-      if (!user) {
-        return {
-          success: true,
-          message: PASSWORD_RESET_SUCCESS_MESSAGE,
-        };
-      }
-
-      const requestedAt = user.passwordResetRequestedAt
-        ? new Date(user.passwordResetRequestedAt).getTime()
-        : 0;
-      const withinWindow =
-        requestedAt > 0 && Date.now() - requestedAt < PASSWORD_RESET_ACCOUNT_WINDOW_MS;
-      const requestCount = withinWindow ? user.passwordResetRequestCount ?? 0 : 0;
-
-      if (requestCount >= PASSWORD_RESET_ACCOUNT_MAX_REQUESTS) {
-        return {
-          success: true,
-          message: PASSWORD_RESET_SUCCESS_MESSAGE,
-        };
-      }
-
-      const previousResetTokenHash = user.passwordResetTokenHash ?? null;
-      const previousResetExpiresAt = user.passwordResetExpiresAt ?? null;
-      const previousResetRequestedAt = user.passwordResetRequestedAt ?? null;
-      const previousResetRequestCount = user.passwordResetRequestCount ?? 0;
-      const token = randomBytes(32).toString("hex");
-      user.passwordResetTokenHash = hashResetToken(token);
-      user.passwordResetExpiresAt = new Date(
-        Date.now() + PASSWORD_RESET_TTL_MS
-      ).toISOString();
-      user.passwordResetRequestedAt = new Date().toISOString();
-      user.passwordResetRequestCount = requestCount + 1;
-      await user.save();
-
-      try {
-        await sendPasswordResetEmail(normalizedEmail, token, user.preferredLanguage);
-      } catch (error) {
-        user.passwordResetTokenHash = previousResetTokenHash;
-        user.passwordResetExpiresAt = previousResetExpiresAt;
-        user.passwordResetRequestedAt = previousResetRequestedAt;
-        user.passwordResetRequestCount = previousResetRequestCount;
-        await user.save();
-        console.error("Password reset email delivery failed", toError(error));
-      }
-
-      return {
-        success: true,
-        message: PASSWORD_RESET_SUCCESS_MESSAGE,
-      };
-    },
-
-    async resetPassword(
-      _: unknown,
-      { token, password, confirmPassword }: ResetPasswordArgs
-    ) {
-      if (password !== confirmPassword) {
-        throw createUserInputError("Passwords do not match.", {
-          errors: {
-            confirmPassword: "Passwords must match!",
-          },
-        });
-      }
-
-      const { valid, errors } = validatePassword(password);
-
-      if (!valid) {
-        throw createUserInputError("Errors", { errors });
-      }
-
-      const user = await User.findOne({
-        passwordResetTokenHash: hashResetToken(token),
-      });
-
-      if (
-        !user ||
-        !user.passwordResetExpiresAt ||
-        new Date(user.passwordResetExpiresAt).getTime() < Date.now()
-      ) {
-        throw createUserInputError("Reset link is invalid or expired.", {
-          errors: {
-            token: "Reset link is invalid or expired.",
-          },
-        });
-      }
-
-      user.password = await bcrypt.hash(password, 12);
-      user.passwordResetTokenHash = null;
-      user.passwordResetExpiresAt = null;
-      user.passwordResetRequestedAt = null;
-      user.passwordResetRequestCount = 0;
-      await user.save();
-
-      return {
-        success: true,
-        message: PASSWORD_RESET_COMPLETED_MESSAGE,
-      };
     },
 
     async register(

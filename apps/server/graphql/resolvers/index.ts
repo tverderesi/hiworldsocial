@@ -2,6 +2,7 @@ import type { PostDocument } from "../../types";
 import type { Resolvers } from "../generated";
 import commentsResolvers from "./comments";
 import postsResolvers from "./posts";
+import passwordResetResolvers from "./password-reset";
 import usersResolvers from "./users";
 
 const resolvers: Resolvers = {
@@ -22,6 +23,7 @@ const resolvers: Resolvers = {
 
   Mutation: {
     ...usersResolvers.Mutation,
+    ...passwordResetResolvers,
     ...postsResolvers.Mutation,
     ...commentsResolvers.Mutation,
   },
