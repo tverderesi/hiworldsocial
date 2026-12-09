@@ -1,42 +1,18 @@
-import { useMutation } from '@apollo/client/react';
-import { Button, Form } from "./ui/controls";
-import { Card } from "./ui/layout";
+import { Button, Form } from "../../../components/ui/controls";
+import { Card } from "../../../components/ui/layout";
 import { useTranslation } from 'react-i18next';
 
-import { CREATE_POST_MUTATION } from '../util/GraphQL';
-import { FETCH_POSTS_QUERY } from '../features/posts/feed-service';
-import { getGraphQLErrorMessage } from '../util/errors';
-import { useForm } from '../util/hooks';
-
-const MAX_POST_BODY_LENGTH = 512;
+import { useFeed } from "../store";
+import { MAX_POST_BODY_LENGTH } from "../entities/write";
+import { getGraphQLErrorMessage } from "../../../util/errors";
 
 export default function NewPost() {
   const { t } = useTranslation();
-  const { onChange, onSubmit, values } = useForm(createPostCallback, {
-    body: '',
-  });
-
-  const [createPost, { error }] = useMutation<any>(CREATE_POST_MUTATION, {
-    variables: values,
-    update(proxy, result) {
-      console.log(result);
-      const data: any = proxy.readQuery({ query: FETCH_POSTS_QUERY });
-      const resultData = result.data as { createPost: any };
-      proxy.writeQuery({
-        query: FETCH_POSTS_QUERY,
-        data: { getPosts: [resultData.createPost, ...data.getPosts] },
-      });
-      values.body = '';
-    },
-  });
-
-  function createPostCallback() {
-    createPost();
-  }
+  const { createPost: { body, setBody, error, submit } } = useFeed();
 
   return (
     <>
-      <Form onSubmit={onSubmit}>
+      <Form onSubmit={(event) => { event.preventDefault(); void submit(); }}>
         <Card
           fluid
           style={{ height: '100%' }}
@@ -44,7 +20,7 @@ export default function NewPost() {
           <Card.Content>
             <Card.Header>
               <h3>{t("newPost.title")}</h3>
-              {error && (
+              {Boolean(error) && (
                 <p
                   className='ui error'
                   style={{
@@ -64,8 +40,8 @@ export default function NewPost() {
                   aria-label={t("newPost.placeholder")}
                   placeholder={t("newPost.placeholder")}
                   name='body'
-                  onChange={onChange}
-                  value={values.body}
+                  onChange={(event) => setBody(event.target.value)}
+                  value={body}
                   maxLength={MAX_POST_BODY_LENGTH}
                   error={Boolean(error)}
                 />
@@ -74,10 +50,10 @@ export default function NewPost() {
                     marginTop: '0.5rem',
                     textAlign: 'right',
                     fontSize: '0.9rem',
-                    color: values.body.length >= MAX_POST_BODY_LENGTH ? '#9f3a38' : '#6b6b6b',
+                    color: body.length >= MAX_POST_BODY_LENGTH ? '#9f3a38' : '#6b6b6b',
                   }}
                 >
-                  {values.body.length}/{MAX_POST_BODY_LENGTH}
+                  {body.length}/{MAX_POST_BODY_LENGTH}
                 </div>
               </Form.Field>
             </Card.Description>

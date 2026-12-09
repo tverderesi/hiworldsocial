@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "../components/ui/controls";
+import { Button } from "../../../components/ui/controls";
 
 export function CommentButton({ id, commentCount, showLabel = true }) {
   const { t } = useTranslation();

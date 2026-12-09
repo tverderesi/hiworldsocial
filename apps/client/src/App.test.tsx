@@ -6,9 +6,11 @@ import { describe, expect, it } from "vitest";
 import App from "./App";
 import "./i18n";
 import { FETCH_POSTS_QUERY } from "./features/posts/feed-service";
+import { DELETE_POST } from "./features/posts/delete-post-service";
+import { CREATE_POST_MUTATION } from "./features/posts/create-post-service";
 import { GET_POST } from "./features/posts/detail-service";
 import {
-  DELETE_POST, GET_USER_BY_ID_QUERY, GET_USER_QUERY,
+  GET_USER_BY_ID_QUERY, GET_USER_QUERY,
   LOGIN_USER, ME_QUERY,
 } from "./util/GraphQL";
 
@@ -220,5 +222,29 @@ describe("post reads through the public routes", () => {
       { request: { query: GET_POST, variables: { postId: post.id } }, error: new Error("Not found") },
     ]);
     expect(await screen.findByRole("heading", { name: "Error! No post could be found." })).toBeInTheDocument();
+  });
+});
+
+describe("feature post composition", () => {
+  it("preserves the unsent draft after a rejection, then adds the saved post once", async () => {
+    const body = "New post from the fixture";
+    const submitted = { query: CREATE_POST_MUTATION, variables: { body } };
+    const created = { ...post, id: "created", body, comments: [], likes: [], commentCount: 0, likeCount: 0 };
+    const user = openApp("/", [
+      me(),
+      { request: { query: FETCH_POSTS_QUERY }, result: { data: { getPosts: [post] } } },
+      { request: submitted, error: new Error("Try again") },
+      { request: submitted, result: { data: { createPost: created } } },
+    ]);
+    const field = await screen.findByRole("textbox", { name: "Say hi to the World!" });
+    await user.type(field, body);
+    const submit = screen.getByRole("button", { name: "Send" });
+    await user.click(submit);
+    expect(await screen.findByText("Try again!")).toBeInTheDocument();
+    expect(field).toHaveValue(body);
+    await user.click(submit);
+    await waitFor(() => expect(field).toHaveValue(""));
+    expect(screen.getAllByText(body)).toHaveLength(1);
+    expect(screen.getByText(post.body)).toBeInTheDocument();
   });
 });

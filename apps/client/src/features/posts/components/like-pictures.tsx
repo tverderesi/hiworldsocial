@@ -1,12 +1,14 @@
-import { Image } from "../components/ui/layout";
-import { getPictureURL } from "../util/profilePictureDictionary";
+import { Image } from "../../../components/ui/layout";
+import { getPictureURL } from "../../../util/profilePictureDictionary";
 
-export function LikePictures({ post }) {
+import type { DetailPost } from "../entities/read";
+
+export function LikePictures({ post }: { post: Pick<DetailPost, "likes"> }) {
   const likeLength = post.likes.length;
 
   return (
     <>
-      {likeLength >> 0 ? (
+      {likeLength > 0 ? (
         <div
           style={{
             display: "flex",
@@ -25,7 +27,7 @@ export function LikePictures({ post }) {
                 boxShadow: "0 1px 3px 0 #d4d4d5,0 0 0 1px #d4d4d5",
               }}
               inline
-              key={count}
+              key={like.id}
             />
           ))}
         </div>

@@ -16,5 +16,24 @@ Zod entities.
 **Invariants:** A missing route ID never requests a post. GraphQL permits null
 list entries; they are omitted rather than passed to card or comment rendering.
 A missing legacy owner ID never grants delete controls. Route links, query
-selections, ownership checks, and visuals stay unchanged. Existing write code
-temporarily imports the canonical feature queries for cache updates.
+selections, ownership checks, and visuals stay unchanged.
+
+
+## Writes
+
+Posting, commenting, liking, and deletion keep the existing GraphQL operations.
+Feature Context supplies their handlers; hooks own pending form state and
+services own GraphQL calls and cache writes. The server remains authoritative
+for authorization and validation.
+
+| State | Event / guard | Next state |
+| --- | --- | --- |
+| Ready or failed | Submit or toggle | Pending; keep the editor text and the existing cache snapshot. |
+| Pending | Repeat activation of the same control | Pending; do not issue a second request. |
+| Pending | Valid reply | Ready; update the shared Apollo cache and clear only the draft that was submitted. |
+| Pending | Rejected reply | Failed; preserve user input, do not guess a like state, and keep the existing feedback. |
+
+A guest like remains a login link. Like state is derived from the returned
+likes, not a second local store. A confirmed post deletion removes it from
+the feed and makes its detail cache entry null. A post route change clears
+the previous comment draft. Tests use disposable in-memory GraphQL results only.
