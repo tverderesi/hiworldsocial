@@ -1,6 +1,6 @@
 import type { ApolloClient, TypedDocumentNode } from "@apollo/client";
 import gql from "graphql-tag";
-import { loginResponse, type LoginInput } from "./entities/credentials";
+import { loginInput, loginResponse, type LoginInput } from "./entities/credentials";
 
 export const LOGIN_USER: TypedDocumentNode<unknown, LoginInput> = gql`
   mutation ($username: String!, $password: String!) {
@@ -17,6 +17,6 @@ export const LOGIN_USER: TypedDocumentNode<unknown, LoginInput> = gql`
 `;
 
 export async function requestLogin(client: Pick<ApolloClient, "mutate">, input: LoginInput) {
-  const { data } = await client.mutate({ mutation: LOGIN_USER, variables: input });
+  const { data } = await client.mutate({ mutation: LOGIN_USER, variables: loginInput.parse(input) });
   return loginResponse.parse(data).login;
 }

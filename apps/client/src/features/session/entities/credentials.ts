@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { sessionUser } from "./session";
 
-const loginInput = z.object({ username: z.string(), password: z.string() });
-const registerInput = loginInput.extend({
+export const loginInput = z.object({ username: z.string(), password: z.string() });
+export const registerInput = loginInput.extend({
   email: z.string(), confirmPassword: z.string(), profilePicture: z.string(),
 });
 
