@@ -1,51 +1,36 @@
-import { useMutation } from "@apollo/client/react";
 import {
   AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent,
   AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger,
 } from "@ui-sdk/react/alert-dialog";
 import { useTranslation } from "react-i18next";
-import { ButtonIcon, Hint, buttonClass } from "../components/ui/controls";
-import { GET_POST } from "../features/posts/detail-service";
+import { ButtonIcon, Hint, buttonClass } from "../../../components/ui/controls";
+import { DeleteProvider, usePostDeletion } from "../delete-store";
 
-export function DeleteButton({
-  user, ownerId, postId, commentId, onDeleted, mutation, basic = false,
-}: {
+export function DeleteButton({ user, ownerId, postId, commentId, onDeleted, basic = false }: {
   user: { id: string } | null;
   ownerId?: string | null;
   postId: string;
   commentId?: string;
   onDeleted?: () => void;
-  mutation: Parameters<typeof useMutation>[0];
   basic?: boolean;
 }) {
-  const { t } = useTranslation();
-  const deleteLabel = t(commentId ? "dialogs.deleteComment" : "dialogs.deletePost");
-  const icon = commentId ? "times" : "trash";
-  const [remove, { loading, error }] = useMutation(mutation, {
-    update(cache) {
-      if (commentId) return;
-      cache.modify({
-        fields: {
-          getPosts(posts, { readField }) {
-            return posts.filter((post) => !post || readField("id", post) !== postId);
-          },
-        },
-      });
-      // The server confirmed deletion: preserve a known null detail rather
-      // than leaving a dangling cache reference that triggers a network read.
-      cache.writeQuery({ query: GET_POST, variables: { postId }, data: { getPost: null } });
-      cache.evict({ id: cache.identify({ __typename: "Post", id: postId }) });
-      cache.gc();
-    },
-    onCompleted: onDeleted,
-    variables: { postId, commentId },
-  });
-
   if (!ownerId || user?.id !== ownerId) return null;
+  return (
+    <DeleteProvider postId={postId} commentId={commentId} onDeleted={onDeleted}>
+      <DeleteControl comment={Boolean(commentId)} basic={basic} />
+    </DeleteProvider>
+  );
+}
+
+function DeleteControl({ comment, basic }: { comment: boolean; basic: boolean }) {
+  const { t } = useTranslation();
+  const deleteLabel = t(comment ? "dialogs.deleteComment" : "dialogs.deletePost");
+  const icon = comment ? "times" : "trash";
+  const { remove, loading, error } = usePostDeletion();
   return (
     <>
       <AlertDialog onOpenChange={(open, details) => {
-        if (!open && details.returnValue === "confirm") void remove().catch(() => {});
+        if (!open && details.returnValue === "confirm") void remove();
       }}>
         <div style={{ width: "40px" }}>
           <Hint text={deleteLabel} trigger={
@@ -69,7 +54,7 @@ export function DeleteButton({
           </div>
         </AlertDialogContent>
       </AlertDialog>
-      {error && <p className="ui error message" role="alert">{t("dialogs.deleteError")}</p>}
+      {Boolean(error) && <p className="ui error message" role="alert">{t("dialogs.deleteError")}</p>}
     </>
   );
 }

@@ -5,10 +5,10 @@ import userEvent from "@testing-library/user-event";
 import { buildSchema, executeSync } from "graphql";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { AuthContext, type AuthUser } from "../context/auth";
-import schemaText from "../graphql/schema.graphql?raw";
-import "../i18n";
-import { FeedPage, PostPage } from "../features/posts";
+import { AuthContext, type AuthUser } from "../../../context/auth";
+import schemaText from "../../../graphql/schema.graphql?raw";
+import "../../../i18n";
+import { FeedPage, PostPage } from "..";
 
 const schema = buildSchema(schemaText);
 const viewer: AuthUser = {

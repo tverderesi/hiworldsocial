@@ -4,10 +4,9 @@ import moment from "moment";
 import { Link } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../../../context/auth";
-import { LikeButton } from "../../../atoms/LikeButton";
-import { DeleteButton } from "../../../atoms/DeleteButton";
-import { CommentButton } from "../../../atoms/CommentButton";
-import { DELETE_POST } from "../../../util/GraphQL";
+import { LikeButton } from "./like-button";
+import { DeleteButton } from "./delete-button";
+import { CommentButton } from "./comment-button";
 import { getPictureURL } from "../../../util/profilePictureDictionary";
 import Profile from "../../../pages/User";
 import { useDisplayProfile } from "../../../util/hooks";
@@ -87,7 +86,6 @@ export default function PostCard({
           <DeleteButton
             user={user}
             ownerId={ownerId}
-            mutation={DELETE_POST}
             postId={id}
           />
         </Card.Content>

@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
-import { PostProfileLink } from "../components/PostProfileLink";
+import { PostProfileLink } from "./post-profile-link";
 
 export function LikeLine({ post: { id, likes }, user }: {
   post: { id: string; likes: Array<{ id: string; username: string }> };

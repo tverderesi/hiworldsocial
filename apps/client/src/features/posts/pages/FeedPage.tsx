@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { Card, Container, Grid } from "../../../components/ui/layout";
 import { useTranslation } from "react-i18next";
 import Ad from "../../../components/Ad";
-import NewPost from "../../../components/NewPost";
+import NewPost from "../components/new-post";
 import PostCard from "../components/post-card";
 import { AuthContext } from "../../../context/auth";
 import { FeedProvider, useFeed } from "../store";

@@ -4,16 +4,15 @@ import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import spinner from "../../../atoms/3-dots-bounce.svg";
 import { Grid, Container, Card } from "../../../components/ui/layout";
-import { LikeButton } from "../../../atoms/LikeButton";
-import Comments from "../../../components/Comments";
-import { DELETE_POST } from "../../../util/GraphQL";
+import { LikeButton } from "../components/like-button";
+import Comments from "../components/comments";
 import { PostProvider, usePost } from "../store";
 import { AuthContext } from "../../../context/auth";
-import { LikeLine } from "../../../atoms/LikeLine";
-import { DeleteButton } from "../../../atoms/DeleteButton";
+import { LikeLine } from "../components/like-line";
+import { DeleteButton } from "../components/delete-button";
 import { getPictureURL } from "../../../util/profilePictureDictionary";
-import { LikePictures } from "../../../atoms/LikePictures";
-import { PostProfileLink } from "../../../components/PostProfileLink";
+import { LikePictures } from "../components/like-pictures";
+import { PostProfileLink } from "../components/post-profile-link";
 
 function PostContent() {
   const { t } = useTranslation();
@@ -124,7 +123,6 @@ function PostContent() {
                     user={user}
                     ownerId={post.ownerId}
                     onDeleted={() => navigate("/", { replace: true })}
-                    mutation={DELETE_POST}
                     postId={post.id}
                     basic
                   />
@@ -161,5 +159,5 @@ function PostContent() {
 
 export function PostPage() {
   const { id } = useParams();
-  return <PostProvider postId={id}><PostContent /></PostProvider>;
+  return <PostProvider key={id} postId={id}><PostContent /></PostProvider>;
 }

@@ -1,39 +1,5 @@
 import gql from "graphql-tag";
 
-export const DELETE_POST = gql`
-  mutation DeletePost($postId: ID!) {
-    deletePost(postId: $postId)
-  }
-`;
-
-export const CREATE_POST_MUTATION = gql`
-  mutation CreatePost($body: String!) {
-    createPost(body: $body) {
-      id
-      ownerId
-      body
-      createdAt
-      username
-      commentCount
-      likeCount
-      comments {
-        id
-        ownerId
-        createdAt
-        username
-        body
-        profilePicture
-      }
-      likes {
-        id
-        createdAt
-        profilePicture
-      }
-      profilePicture
-    }
-  }
-`;
-
 export const LOGIN_USER = gql`
   mutation ($username: String!, $password: String!) {
     login(username: $username, password: $password) {
@@ -58,78 +24,6 @@ export const REGISTER_USER = gql`
       profilePicture
       preferredLanguage
       token
-    }
-  }
-`;
-
-export const LIKE_POST = gql`
-  mutation LikePost($PostId: ID!) {
-    likePost(postId: $PostId) {
-      id
-      likes {
-        id
-        createdAt
-        username
-        profilePicture
-      }
-      likeCount
-    }
-  }
-`;
-
-export const CREATE_COMMENT_MUTATION = gql`
-  mutation CreateComment($postId: String!, $body: String!) {
-    createComment(postId: $postId, body: $body) {
-      id
-      ownerId
-      body
-      createdAt
-      username
-      comments {
-        id
-        ownerId
-        username
-        createdAt
-        body
-        profilePicture
-      }
-      likes {
-        id
-        createdAt
-        username
-        profilePicture
-      }
-      likeCount
-      commentCount
-    }
-  }
-`;
-
-export const DELETE_COMMENT_MUTATION = gql`
-  mutation DeleteComment($postId: String!, $commentId: String!) {
-    deleteComment(postId: $postId, commentId: $commentId) {
-      id
-      ownerId
-      body
-      createdAt
-      username
-      profilePicture
-      comments {
-        id
-        ownerId
-        username
-        createdAt
-        body
-        profilePicture
-      }
-      likes {
-        id
-        createdAt
-        username
-        profilePicture
-      }
-      likeCount
-      commentCount
     }
   }
 `;

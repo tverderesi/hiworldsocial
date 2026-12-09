@@ -1,10 +1,12 @@
 import moment from "moment";
 import { useTranslation } from "react-i18next";
-import { DeleteButton } from "../atoms/DeleteButton";
-import { DELETE_COMMENT_MUTATION } from "../util/GraphQL";
-import NewComment from "./NewComment";
-import { getPictureURL } from "../util/profilePictureDictionary";
-export default function Comments({ comments, commentCount, id, user }) {
+import { DeleteButton } from "./delete-button";
+import NewComment from "./new-comment";
+import { getPictureURL } from "../../../util/profilePictureDictionary";
+import type { DetailPost } from "../entities/read";
+import type { AuthUser } from "../../../context/auth";
+
+export default function Comments({ comments, commentCount, id, user }: { comments: DetailPost["comments"]; commentCount: number; id: string; user: AuthUser | null }) {
   const { t } = useTranslation();
   return (
     <div className="ui comments">
@@ -12,13 +14,12 @@ export default function Comments({ comments, commentCount, id, user }) {
         {t("comments.count", { count: commentCount })}
       </h3>
 
-      {comments.map((comment: any) => (
+      {comments.map((comment) => (
         <div className="comment" key={comment.id}>
           <div style={{ position: "absolute", right: "0" }}>
             <DeleteButton
               user={user}
               ownerId={comment.ownerId}
-              mutation={DELETE_COMMENT_MUTATION}
               postId={id}
               commentId={comment.id}
               basic
@@ -36,7 +37,7 @@ export default function Comments({ comments, commentCount, id, user }) {
         </div>
       ))}
 
-      <NewComment id={id} />
+      <NewComment />
     </div>
   );
 }
