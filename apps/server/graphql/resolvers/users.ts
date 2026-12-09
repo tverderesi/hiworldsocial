@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
 import "dotenv/config";
-import { isObjectIdOrHexString } from "mongoose";
+import { accountReads } from "../../features/accounts/composition";
 
 import {
   generateToken,
@@ -11,7 +11,7 @@ import { createUserInputError } from "../../lib/graphqlErrors";
 import { sendEmail } from "../../lib/email";
 import { checkRateLimit } from "../../lib/rateLimit";
 import User from "../../models/User";
-import type { GraphQLContext, UserDocument, UserResolverResult } from "../../types";
+import type { GraphQLContext } from "../../types";
 import {
   validateEmail,
   validateLoginInput,
@@ -133,28 +133,12 @@ function toError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error));
 }
 
-const PROFILE_FIELDS = "username email createdAt profilePicture preferredLanguage";
-
 function getViewerId(context: GraphQLContext): string | null {
   try {
     return checkAuth(context).id;
   } catch {
     return null;
   }
-}
-
-function toProfile(user: UserDocument, viewerId: string | null): UserResolverResult {
-  const { id, username, createdAt, profilePicture, preferredLanguage, email } =
-    toAccountUser(user);
-  const isSelf = viewerId !== null && id === viewerId;
-  return {
-    id,
-    username,
-    createdAt,
-    profilePicture,
-    email: isSelf ? email : null,
-    preferredLanguage: isSelf ? preferredLanguage : null,
-  };
 }
 
 const usersResolvers = {
@@ -532,30 +516,20 @@ const usersResolvers = {
   },
 
   Query: {
-    async getUser(_: unknown, { username }: UserArgs, context: GraphQLContext) {
-      const user = await User.findOne({ username }, PROFILE_FIELDS);
-      return user ? toProfile(user, getViewerId(context)) : null;
+    getUser(_: unknown, { username }: UserArgs, context: GraphQLContext) {
+      return accountReads.byUsername(username, getViewerId(context));
     },
 
-    async getUserById(_: unknown, { id }: { id: string }, context: GraphQLContext) {
-      if (!isObjectIdOrHexString(id)) return null;
-
-      const user = await User.findById(id, PROFILE_FIELDS);
-      return user ? toProfile(user, getViewerId(context)) : null;
+    getUserById(_: unknown, { id }: { id: string }, context: GraphQLContext) {
+      return accountReads.byId(id, getViewerId(context));
     },
 
-    async getUsers(_: unknown, __: unknown, context: GraphQLContext) {
-      const viewerId = getViewerId(context);
-      const users = await User.find({}, PROFILE_FIELDS);
-      return users.map((user) => toProfile(user, viewerId));
+    getUsers(_: unknown, __: unknown, context: GraphQLContext) {
+      return accountReads.all(getViewerId(context));
     },
 
-    async me(_: unknown, __: unknown, context: GraphQLContext) {
-      const id = getViewerId(context);
-      if (!id) return null;
-
-      const user = await User.findById(id);
-      return user ? toAccountUser(user) : null;
+    me(_: unknown, __: unknown, context: GraphQLContext) {
+      return accountReads.current(getViewerId(context));
     },
   },
 };
