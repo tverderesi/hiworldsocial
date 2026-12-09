@@ -75,23 +75,6 @@ export const LOGIN_USER = gql`
   }
 `;
 
-export const RESET_PASSWORD = gql`
-  mutation ResetPassword(
-    $token: String!
-    $password: String!
-    $confirmPassword: String!
-  ) {
-    resetPassword(
-      token: $token
-      password: $password
-      confirmPassword: $confirmPassword
-    ) {
-      success
-      message
-    }
-  }
-`;
-
 export const REGISTER_USER = gql`
   mutation Register($registerInput: RegisterInput!) {
     register(registerInput: $registerInput) {
