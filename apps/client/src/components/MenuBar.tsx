@@ -39,7 +39,8 @@ export default function MenuBar() {
     if (user) void updatePreferredLanguage({ variables: { preferredLanguage } });
   }
 
-  const linkStyle = { height: "7vh", fontWeight: "bold" };
+  const guestLinkStyle = { fontWeight: "bold" };
+  const linkStyle = { ...guestLinkStyle, height: "7vh" };
 
   return (
     <nav className="ui massive purple stackable pointing secondary menu">
@@ -49,7 +50,7 @@ export default function MenuBar() {
           <Link to="/" className="logo" style={{ fontWeight: "bold" }}>Hi World! 🌎</Link>
         </div>
       ) : <NavLink end to="/" className="item logo" style={linkStyle}>Hi World! 🌎</NavLink>}
-      <div className="right menu">
+      <div className={user ? "right menu" : "right menu hiworld-guest-actions"}>
         <div className="item">
           <div style={{ display: "flex", alignItems: "center", gap: ".5rem" }}>
             <span>{t("languages.label")}</span>
@@ -69,8 +70,8 @@ export default function MenuBar() {
           </>
         ) : (
           <>
-            <NavLink to="/login" className="item" style={linkStyle}>{t("actions.login")}</NavLink>
-            <NavLink to="/register" className="item" style={linkStyle}>{t("actions.register")}</NavLink>
+            <NavLink to="/login" className="item" style={guestLinkStyle}>{t("actions.login")}</NavLink>
+            <NavLink to="/register" className="item" style={guestLinkStyle}>{t("actions.register")}</NavLink>
           </>
         )}
       </div>
