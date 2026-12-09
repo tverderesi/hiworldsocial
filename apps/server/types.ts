@@ -18,15 +18,7 @@ export interface TokenUser {
   profilePicture: string;
 }
 
-export interface AccountUser {
-  id: string;
-  username: string;
-  email: string;
-  createdAt: string;
-  profilePicture: string;
-  preferredLanguage?: string | null;
-  token?: string | null;
-}
+export type { AccountUser } from "./features/accounts/domain/account";
 
 export interface UserShape {
   username: string;
@@ -43,9 +35,7 @@ export interface UserShape {
 
 export type UserDocument = HydratedDocument<UserShape>;
 
-export type UserResolverResult = Omit<AccountUser, "email"> & {
-  email: string | null;
-};
+export type { PublicProfile as UserResolverResult } from "./features/accounts/domain/account";
 
 export interface PostComment {
   user?: Types.ObjectId | null;
