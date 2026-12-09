@@ -28,27 +28,8 @@ export const REGISTER_USER = gql`
   }
 `;
 
-export const GET_USER_QUERY = gql`
-  query GetUser($username: String!) {
-    getUser(username: $username) {
-      id
-      username
-      createdAt
-      profilePicture
-    }
-  }
-`;
-
-export const GET_USER_BY_ID_QUERY = gql`
-  query GetUserById($id: ID!) {
-    getUserById(id: $id) {
-      id
-      username
-      createdAt
-      profilePicture
-    }
-  }
-`;
+export { GET_USER_QUERY } from "../features/profile/username-service";
+export { GET_USER_BY_ID_QUERY } from "../features/profile/id-service";
 
 export const UPDATE_USER_MUTATION = gql`
   mutation Mutation($updateProfileInput: UpdateProfileInput!) {
