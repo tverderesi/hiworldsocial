@@ -7,12 +7,13 @@ import { useTranslation } from "react-i18next";
 import { useForm } from "../util/hooks";
 import { AuthContext } from "../context/auth";
 import { LOGIN_USER } from "../util/GraphQL";
+import { formatLegacyError } from "../locales/legacy-error-copy";
 import { getGraphQLErrors } from "../util/errors";
 
 export default function Login() {
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
   const context = useContext(AuthContext);
-  const [errors, setErrors] = useState({}) as any;
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const initialState = { username: "", password: "" };
 
@@ -84,8 +85,8 @@ export default function Login() {
       {errors && Object.keys(errors).length > 0 && (
         <div className="ui error message">
           <ul className="list">
-            {Object.values(errors).map((value: any) => (
-              <li key={value}>{value}</li>
+            {Object.entries(errors).map(([field, value]) => (
+              <li key={field}>{formatLegacyError(value, i18n.resolvedLanguage, t)}</li>
             ))}
           </ul>
         </div>

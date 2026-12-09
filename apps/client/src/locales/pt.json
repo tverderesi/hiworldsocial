@@ -18,6 +18,7 @@
     "sendResetLink": "Enviar link de redefinição"
   },
   "comments": {
+    "count_many": "{{count}} Comentários",
     "count_one": "{{count}} Comentário",
     "count_other": "{{count}} Comentários"
   },
@@ -33,6 +34,26 @@
     "deleteError": "Não foi possível excluir. Tente novamente.",
     "deletePost": "Excluir publicação",
     "destructiveDescription": "Esta ação não pode ser desfeita."
+  },
+  "errors": {
+    "authenticationRequired": "Entre novamente para continuar.",
+    "emailInvalid": "Informe um e-mail válido.",
+    "emailRequired": "Informe seu e-mail.",
+    "emailTaken": "Este e-mail já está cadastrado.",
+    "languageUnsupported": "Este idioma não é compatível.",
+    "passwordComplexity": "Use ao menos uma letra maiúscula, uma minúscula, um número e um símbolo.",
+    "passwordMismatch": "As senhas não correspondem.",
+    "passwordRequired": "Informe sua senha.",
+    "passwordRequiredNoSpaces": "Informe uma senha sem espaços.",
+    "postEmpty": "Escreva algo antes de publicar.",
+    "postRateLimit": "Você publicou muitas vezes. Tente de novo em instantes.",
+    "postTooLong": "Sua publicação é muito longa.",
+    "profileLoad": "Não foi possível carregar o perfil. Tente novamente.",
+    "tryAgain": "Algo deu errado. Tente novamente.",
+    "userNotFound": "Usuário não encontrado.",
+    "usernameRequired": "Informe um nome de usuário.",
+    "usernameTaken": "Este nome de usuário já está em uso.",
+    "wrongCredentials": "Credenciais inválidas."
   },
   "forgotPassword": {
     "checkEmail": "Verifique seu e-mail",
@@ -56,6 +77,7 @@
     "likedThisPlural": "curtiram isto.",
     "likedThisSingular": "curtiu isto.",
     "nobody": "Ninguém curtiu isto",
+    "others_many": "{{count}} outras pessoas",
     "others_one": "{{count}} outra pessoa",
     "others_other": "{{count}} outras pessoas",
     "you": "Você",

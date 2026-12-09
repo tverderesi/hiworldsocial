@@ -22,7 +22,7 @@ export default function Profile({ username, ownerId, setProfileState, closeOnEdi
   setProfileState: (open: boolean) => void;
   closeOnEdit?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
   const { user } = useContext(AuthContext);
   const { loading, error, data } = useQuery<{
     getUser?: PublicProfile | null;
@@ -43,7 +43,7 @@ export default function Profile({ username, ownerId, setProfileState, closeOnEdi
           <Card.Content>
             <DialogTitle render={<div />} className="header">{profile?.username ?? username ?? t("profile.title")}</DialogTitle>
             {loading && <Loader />}
-            {error && <p role="alert">{t("common.error", { message: error.message })}</p>}
+            {error && <p role="alert">{i18n.resolvedLanguage === "es" ? t("errors.profileLoad") : t("common.error", { message: error.message })}</p>}
             {!loading && !error && !profile && <p>{t("profile.notFound")}</p>}
             {profile && <Card.Meta><span className="date">
               {t("profile.joined", { time: moment(profile.createdAt).fromNow() })}
