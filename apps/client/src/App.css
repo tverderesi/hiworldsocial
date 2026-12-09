@@ -102,6 +102,19 @@ a.logo:visited {
   }
 }
 
+/* Keep the pointing-menu underline at the row edge while centering its guest controls. */
+@media (min-width: 768px) {
+  .ui.secondary.pointing.menu > .hiworld-guest-actions > .item {
+    align-self: stretch;
+  }
+}
+
+@media (max-width: 767px) {
+  .ui.secondary.pointing.menu > .hiworld-guest-actions > a.item {
+    height: 7vh;
+  }
+}
+
 /* UI SDK supplies behavior; these rules fit its unstyled parts to Hi World. */
 .hiworld-profile-trigger,
 .hiworld-post-avatar,
