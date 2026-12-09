@@ -342,6 +342,55 @@ describe("user resolvers", () => {
       expect(saveMock).toHaveBeenCalledOnce();
     });
 
+    it("saves Spanish through both authenticated account settings paths", async () => {
+      const account = { ...alice, password: "current-hash", save: saveMock };
+      verifyMock.mockReturnValue({ id: alice.id, username: alice.username });
+      compareMock.mockResolvedValue(true);
+      findByIdMock.mockResolvedValue(account);
+      saveMock.mockResolvedValue(account);
+      signMock.mockReturnValue("updated-session");
+      const { createApolloServer } = await import("../../server");
+      const server = createApolloServer();
+      const options = { contextValue: { req: signedInRequest } };
+      try {
+        const response = await server.executeOperation({
+          query: `mutation SetLanguage($lang: String!) {
+            updatePreferredLanguage(preferredLanguage: $lang) { id preferredLanguage }
+          }`,
+          variables: { lang: "es" },
+        }, options);
+        const result = getSingleResult(response);
+        expect(result.errors).toBeUndefined();
+        expect(result.data?.updatePreferredLanguage).toEqual({ id: alice.id, preferredLanguage: "es" });
+
+        account.preferredLanguage = "pt";
+        const profile = await server.executeOperation({
+          query: `mutation SetProfile($input: UpdateProfileInput!) {
+            updateUser(updateProfileInput: $input) { id preferredLanguage }
+          }`,
+          variables: {
+            input: {
+              oldUsername: alice.username,
+              newUsername: "",
+              email: alice.email,
+              oldPassword: "CurrentPassword1!",
+              newPassword: "",
+              confirmPassword: "",
+              profilePicture: alice.profilePicture,
+              preferredLanguage: "es",
+            },
+          },
+        }, options);
+        const profileResult = getSingleResult(profile);
+        expect(profileResult.errors).toBeUndefined();
+        expect(profileResult.data?.updateUser).toEqual({ id: alice.id, preferredLanguage: "es" });
+        expect(account.preferredLanguage).toBe("es");
+        expect(saveMock).toHaveBeenCalledTimes(2);
+      } finally {
+        await server.stop();
+      }
+    });
+
     it("preserves email when the owner opens their own profile", async () => {
       verifyMock.mockReturnValue({ id: alice.id, username: "alice-old" });
       const { createApolloServer } = await import("../../server");
@@ -399,10 +448,15 @@ describe("user resolvers", () => {
     expect(sendEmailMock).not.toHaveBeenCalled();
   });
 
-  it("sends a password reset email for existing users without exposing that fact", async () => {
+  it.each([
+    { language: undefined, subject: "Reset your Hey World password", link: "Reset your password" },
+    { language: "pt", subject: "Reset your Hey World password", link: "Reset your password" },
+    { language: "es", subject: "Restablece tu contraseña de Hey World", link: "Restablecer contraseña" },
+  ])("sends the password reset email for $language without changing the public response", async ({ language, subject, link }) => {
     const saveUserMock = vi.fn().mockResolvedValue(undefined);
     findOneMock.mockResolvedValue({
       email: "alice@example.com",
+      preferredLanguage: language,
       passwordResetRequestedAt: null,
       passwordResetRequestCount: 0,
       save: saveUserMock,
@@ -440,7 +494,12 @@ describe("user resolvers", () => {
       message:
         "If an account exists for that email, a password reset link has been sent.",
     });
-    expect(sendEmailMock).toHaveBeenCalledTimes(1);
+    expect(sendEmailMock).toHaveBeenCalledExactlyOnceWith({
+      to: "alice@example.com",
+      subject,
+      html: expect.stringContaining(link),
+    });
+    expect(sendEmailMock.mock.calls[0][0].html).toMatch(/\/reset-password\?token=[0-9a-f]{64}/);
     expect(saveUserMock).toHaveBeenCalledTimes(1);
   });
 

@@ -10,7 +10,7 @@ import { getGraphQLErrors } from "../util/errors";
 import { Navigate, useNavigate } from "react-router-dom";
 import { AuthContext, type AuthUser } from "../context/auth";
 import { ProfilePictureSelector } from "../atoms/ProfilePictureSelector";
-import { setPreferredLanguage } from "../i18n";
+import { normalizeLanguage, setPreferredLanguage, SUPPORTED_LANGUAGES } from "../i18n";
 
 export function EditProfile() {
   const { authLoading, user, login } = useContext(AuthContext);
@@ -31,7 +31,7 @@ function EditProfileForm({ user, login }: { user: AuthUser; login: (user: AuthUs
     newPassword: "",
     confirmPassword: "",
     profilePicture: user.profilePicture,
-    preferredLanguage: user.preferredLanguage ?? i18n.language,
+    preferredLanguage: normalizeLanguage(user.preferredLanguage) ?? normalizeLanguage(i18n.language) ?? "en",
   };
 
   const { onChange, onSubmit, values } = useForm(updateUser, initialState);
@@ -54,13 +54,14 @@ function EditProfileForm({ user, login }: { user: AuthUser; login: (user: AuthUs
     changeUser();
   }
 
-  const languageOptions = [
-    { key: "en", text: t("languages.en"), value: "en" },
-    { key: "pt", text: t("languages.pt"), value: "pt" },
-  ];
+  const languageOptions = SUPPORTED_LANGUAGES.map((value) => ({
+    text: t(`languages.${value}`),
+    value,
+  }));
 
-  function onLanguageChange(preferredLanguage: string) {
-    if (preferredLanguage !== "en" && preferredLanguage !== "pt") return;
+  function onLanguageChange(value: string) {
+    const preferredLanguage = normalizeLanguage(value);
+    if (!preferredLanguage) return;
     onChange({
       target: {
         name: "preferredLanguage",

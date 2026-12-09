@@ -8,7 +8,7 @@ import { LOGOUT_USER, ME_QUERY, UPDATE_PREFERRED_LANGUAGE } from "../util/GraphQ
 import { getPictureURL } from "../util/profilePictureDictionary";
 import { useDisplayProfile } from "../util/hooks";
 import Profile from "../pages/User";
-import { setPreferredLanguage } from "../i18n";
+import { normalizeLanguage, setPreferredLanguage, SUPPORTED_LANGUAGES } from "../i18n";
 import { LanguageSelect } from "./ui/controls";
 import { Image } from "./ui/layout";
 
@@ -28,13 +28,14 @@ export default function MenuBar() {
   const [updatePreferredLanguage] = useMutation<any>(UPDATE_PREFERRED_LANGUAGE, {
     onCompleted: ({ updatePreferredLanguage: userData }) => login(userData),
   });
-  const languageOptions = [
-    { text: t("languages.en"), value: "en" },
-    { text: t("languages.pt"), value: "pt" },
-  ];
+  const languageOptions = SUPPORTED_LANGUAGES.map((value) => ({
+    text: t(`languages.${value}`),
+    value,
+  }));
 
-  function onLanguageChange(preferredLanguage: string) {
-    if (preferredLanguage !== "en" && preferredLanguage !== "pt") return;
+  function onLanguageChange(value: string) {
+    const preferredLanguage = normalizeLanguage(value);
+    if (!preferredLanguage) return;
     setPreferredLanguage(preferredLanguage);
     if (user) void updatePreferredLanguage({ variables: { preferredLanguage } });
   }
@@ -55,7 +56,7 @@ export default function MenuBar() {
           <div style={{ display: "flex", alignItems: "center", gap: ".5rem" }}>
             <span>{t("languages.label")}</span>
             <LanguageSelect label={t("languages.label")} compact onChange={onLanguageChange}
-              options={languageOptions} value={i18n.language.startsWith("pt") ? "pt" : "en"} />
+              options={languageOptions} value={normalizeLanguage(i18n.language) ?? "en"} />
           </div>
         </div>
         {user ? (
