@@ -248,3 +248,32 @@ describe("feature post composition", () => {
     expect(screen.getByText(post.body)).toBeInTheDocument();
   });
 });
+
+describe("feature-owned login", () => {
+  it("does not establish a session after a malformed reply and permits a retry", async () => {
+    const request = {
+      query: LOGIN_USER,
+      variables: { username: viewer.username, password: "a-test-password" },
+    };
+    const user = openApp("/login", [
+      me(false),
+      { request, result: { data: { login: { ...viewer, id: "", token: "fixture-but-invalid" } } } },
+      { request, result: { data: { login: { ...viewer, token: null } } } },
+      { request: { query: FETCH_POSTS_QUERY }, result: { data: { getPosts: [] } } },
+    ]);
+    const username = await screen.findByLabelText("Username");
+    const password = screen.getByLabelText("Password");
+    await user.type(username, viewer.username);
+    await user.type(password, request.variables.password);
+    const submit = screen.getByRole("button", { name: "login" });
+    await user.click(submit);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong. Please try again.");
+    expect(username).toHaveValue(viewer.username);
+    expect(window.location.pathname).toBe("/login");
+    expect(window.localStorage.getItem("authToken")).toBeNull();
+
+    await user.click(submit);
+    expect(await screen.findByRole("heading", { name: "Recent Posts" })).toBeInTheDocument();
+  });
+});
