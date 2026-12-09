@@ -3,7 +3,9 @@ import {
   createUserInputError,
 } from "../../lib/graphqlErrors";
 import Post from "../../models/Post";
-import type { GraphQLContext, PostLike } from "../../types";
+import { posts } from "../../features/posts/composition";
+import type { GraphQLContext } from "../../types";
+import { resolvePosts } from "./posts-errors";
 import checkAuth from "../../utils/checkAuth";
 import { enforcePostRateLimit } from "../../utils/postRateLimit";
 import { validatePostBody } from "../../utils/validators";
@@ -22,26 +24,12 @@ function toError(error: unknown): Error {
 
 const postsResolvers = {
   Query: {
-    async getPosts() {
-      try {
-        return await Post.find().sort({ createdAt: -1 });
-      } catch (error) {
-        throw toError(error);
-      }
+    getPosts() {
+      return resolvePosts(posts.listPosts());
     },
 
-    async getPost(_: unknown, { postId }: PostArgs) {
-      try {
-        const post = await Post.findById(postId);
-
-        if (!post) {
-          throw new Error("Post not found.");
-        }
-
-        return post;
-      } catch (error) {
-        throw toError(error);
-      }
+    getPost(_: unknown, { postId }: PostArgs) {
+      return resolvePosts(posts.findPost(postId));
     },
   },
 
@@ -94,29 +82,9 @@ const postsResolvers = {
       }
     },
 
-    async likePost(_: unknown, { postId }: PostArgs, context: GraphQLContext) {
-      const { username, profilePicture } = checkAuth(context);
-
-      const post = await Post.findById(postId);
-
-      if (!post) {
-        throw createUserInputError("Post doesn't exist.");
-      }
-
-      if (post.likes.find((like: PostLike) => like.username === username)) {
-        post.likes = post.likes.filter(
-          (like: PostLike) => like.username !== username
-        );
-      } else {
-        post.likes.push({
-          username,
-          createdAt: new Date().toISOString(),
-          profilePicture,
-        });
-      }
-
-      await post.save();
-      return post;
+    likePost(_: unknown, { postId }: PostArgs, context: GraphQLContext) {
+      const actor = checkAuth(context);
+      return resolvePosts(posts.toggleLike(postId, actor));
     },
   },
 };
