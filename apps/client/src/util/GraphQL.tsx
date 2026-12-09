@@ -78,18 +78,7 @@ export const UPDATE_PREFERRED_LANGUAGE = gql`
   }
 `;
 
-export const ME_QUERY = gql`
-  query Me {
-    me {
-      id
-      username
-      email
-      createdAt
-      profilePicture
-      preferredLanguage
-    }
-  }
-`;
+export { ME_QUERY } from "../features/session/me-service";
 
 export const LOGOUT_USER = gql`
   mutation Logout {

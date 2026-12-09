@@ -1,0 +1,19 @@
+# Session
+
+The provider mounted by the app owns the `Me` query and passes validated
+session identity to route gates. Apollo remains the only API cache. Old
+imports from `context/auth` and the shared query module are compatibility
+exports while login, registration, profile, and menu features migrate.
+
+| State | Event | Next state |
+| --- | --- | --- |
+| Checking | Network response contains valid account data | Signed in; adopt a supported account language. |
+| Checking | Network settles without valid account data | Guest; remove the existing local token. |
+| Guest | Login consumer supplies authenticated data | Signed in; retain existing token and language behavior. |
+| Signed in | Logout consumer clears the application session | Guest; remove the local token. |
+
+**Invariants:** A network read, not a stored token alone, bootstraps identity.
+Incomplete account data cannot create a signed-in context. Invalid locale
+strings do not mutate the in-use language. Token storage key, GraphQL query
+selection, auth gate, login/logout mutation callers and cache policy stay
+unchanged. Fixtures never use real credentials.
