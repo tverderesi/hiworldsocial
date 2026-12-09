@@ -7,19 +7,7 @@ export { REGISTER_USER } from "../features/session/register-service";
 export { GET_USER_QUERY } from "../features/profile/username-service";
 export { GET_USER_BY_ID_QUERY } from "../features/profile/id-service";
 
-export const UPDATE_USER_MUTATION = gql`
-  mutation Mutation($updateProfileInput: UpdateProfileInput!) {
-    updateUser(updateProfileInput: $updateProfileInput) {
-      id
-      username
-      email
-      createdAt
-      profilePicture
-      preferredLanguage
-      token
-    }
-  }
-`;
+export { UPDATE_USER_MUTATION } from "../features/profile/edit-service";
 
 export const UPDATE_PREFERRED_LANGUAGE = gql`
   mutation UpdatePreferredLanguage($preferredLanguage: String!) {

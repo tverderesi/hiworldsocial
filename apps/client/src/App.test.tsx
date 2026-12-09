@@ -12,6 +12,7 @@ import { GET_POST } from "./features/posts/detail-service";
 import {
   GET_USER_BY_ID_QUERY, GET_USER_QUERY,
   LOGIN_USER, ME_QUERY,
+  UPDATE_USER_MUTATION,
 } from "./util/GraphQL";
 
 const postPath = "/posts/post-1";
@@ -274,6 +275,37 @@ describe("feature-owned login", () => {
     expect(window.localStorage.getItem("authToken")).toBeNull();
 
     await user.click(submit);
+    expect(await screen.findByRole("heading", { name: "Recent Posts" })).toBeInTheDocument();
+  });
+});
+
+describe("feature-owned profile editing", () => {
+  it("rejects a reply for another identity and retries the same edits for the signed-in account", async () => {
+    const changedUsername = "fixture-edited";
+    const request = {
+      query: UPDATE_USER_MUTATION,
+      variables: {
+        updateProfileInput: {
+          oldUsername: viewer.username, newUsername: changedUsername, email: viewer.email,
+          oldPassword: "", newPassword: "", confirmPassword: "",
+          profilePicture: viewer.profilePicture, preferredLanguage: "en",
+        },
+      },
+    };
+    const user = openApp(profilePath, [
+      me(),
+      { request, result: { data: { updateUser: { ...viewer, id: "different-id", username: "not-your-account", token: "not-valid-for-you" } } } },
+      { request, result: { data: { updateUser: { ...viewer, username: changedUsername, token: null } } } },
+      { request: { query: FETCH_POSTS_QUERY }, result: { data: { getPosts: [] } } },
+    ]);
+    const name = await screen.findByLabelText(/New Username/);
+    await user.type(name, changedUsername);
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong. Please try again.");
+    expect(screen.getByLabelText(/New Username/)).toHaveValue(changedUsername);
+    expect(window.location.pathname).toBe(profilePath);
+    expect(window.localStorage.getItem("authToken")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
     expect(await screen.findByRole("heading", { name: "Recent Posts" })).toBeInTheDocument();
   });
 });
