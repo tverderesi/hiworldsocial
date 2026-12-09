@@ -17,4 +17,12 @@ falls back to a username that could now belong to a different account.
 The public query selects no email or session fields. Only the matching
 signed-in account sees the edit affordance; the server owns authorization.
 Apollo caching, accessibility, localized errors and close/back behavior stay
-unchanged. Profile editing is a separate migration.
+unchanged.
+
+## Profile editing
+
+The existing edit route keeps its signed-in gate, layout, fields, language
+preview and return path. The feature provider owns the form, preserves input
+on a rejected write and accepts one submission at a time. Only a validated
+reply for the already-signed-in account can update local session state. Apollo
+remains the shared cache; all permission checks stay on the server.
