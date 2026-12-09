@@ -11,17 +11,45 @@ function fixture() {
   const remove = vi.fn().mockResolvedValue(post);
   const hasLike = vi.fn().mockReturnValue(false);
   const findComment = vi.fn().mockReturnValue({ index: 1, ownerId: alice.id });
+  const deleted = vi.fn().mockResolvedValue(undefined);
+  const rate = vi.fn().mockResolvedValue(undefined);
   const repository = {
+    createPost: vi.fn().mockResolvedValue(post),
+    postForDeletion: vi.fn().mockResolvedValue({ ownerId: alice.id, remove: deleted }),
     listNewest: vi.fn().mockResolvedValue([post]),
     find: vi.fn().mockResolvedValue(post),
     editLikes: vi.fn().mockResolvedValue({ hasLike, save }),
     editComments: vi.fn().mockResolvedValue({ findComment, add, remove }),
   } satisfies PostsPorts<typeof post>;
 
-  return { repository, save, add, remove, hasLike, findComment, posts: createPostsUseCases(repository, () => now) };
+  return { repository, save, add, remove, hasLike, findComment, deleted, rate, posts: createPostsUseCases(repository, () => now, rate) };
 }
 
 describe("post feature use cases", () => {
+  it("validates before quota lookup and keeps the untrimmed body when writing", async () => {
+    const { posts, repository, rate } = fixture();
+    await expect(posts.createPost("   ", alice)).rejects.toThrow("invalid-post-body");
+    expect(rate).not.toHaveBeenCalled();
+    expect(repository.createPost).not.toHaveBeenCalled();
+    await posts.createPost("  Hello, World!  ", alice);
+    expect(rate).toHaveBeenCalledExactlyOnceWith(alice.id);
+    expect(repository.createPost).toHaveBeenCalledExactlyOnceWith({
+      body: "  Hello, World!  ", authorId: alice.id, username: alice.username,
+      profilePicture: alice.profilePicture, createdAt: now,
+    });
+  });
+
+  it("does not delete another account's post or an unowned post", async () => {
+    const { posts, repository, deleted } = fixture();
+    repository.postForDeletion.mockResolvedValueOnce({ ownerId: null, remove: deleted })
+      .mockResolvedValueOnce({ ownerId: "different", remove: deleted });
+    await expect(posts.deletePost(post.id, alice)).rejects.toMatchObject({ kind: "foreign-post" });
+    await expect(posts.deletePost(post.id, alice)).rejects.toMatchObject({ kind: "foreign-post" });
+    expect(deleted).not.toHaveBeenCalled();
+    await expect(posts.deletePost(post.id, alice)).resolves.toBe("Post deleted successfully.");
+    expect(deleted).toHaveBeenCalledOnce();
+  });
+
   it("returns the list in repository order and distinguishes missing detail", async () => {
     const { posts, repository } = fixture();
     expect(await posts.listPosts()).toEqual([post]);
