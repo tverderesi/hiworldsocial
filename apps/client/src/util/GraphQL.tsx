@@ -1,32 +1,8 @@
 import gql from "graphql-tag";
 
-export const LOGIN_USER = gql`
-  mutation ($username: String!, $password: String!) {
-    login(username: $username, password: $password) {
-      id
-      email
-      username
-      createdAt
-      profilePicture
-      preferredLanguage
-      token
-    }
-  }
-`;
+export { LOGIN_USER } from "../features/session/login-service";
 
-export const REGISTER_USER = gql`
-  mutation Register($registerInput: RegisterInput!) {
-    register(registerInput: $registerInput) {
-      id
-      username
-      email
-      createdAt
-      profilePicture
-      preferredLanguage
-      token
-    }
-  }
-`;
+export { REGISTER_USER } from "../features/session/register-service";
 
 export { GET_USER_QUERY } from "../features/profile/username-service";
 export { GET_USER_BY_ID_QUERY } from "../features/profile/id-service";

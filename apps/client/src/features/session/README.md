@@ -17,3 +17,13 @@ Incomplete account data cannot create a signed-in context. Invalid locale
 strings do not mutate the in-use language. Token storage key, GraphQL query
 selection, auth gate, login/logout mutation callers and cache policy stay
 unchanged. Fixtures never use real credentials.
+
+## Credentials
+
+The existing login and registration routes keep their route gates, inputs,
+localized API feedback, and redirects. Their feature form state owns one
+active submission and preserves values after rejection. Services send the
+same GraphQL operations and accept only structurally valid account data
+before updating session Context. The server remains the source of all
+credential and registration policy. Unrecognized failures show a generic
+localized message without disclosing account data.
