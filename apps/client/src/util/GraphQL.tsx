@@ -1,32 +1,5 @@
 import gql from "graphql-tag";
 
-export const FETCH_POSTS_QUERY = gql`
-  {
-    getPosts {
-      id
-      ownerId
-      body
-      createdAt
-      username
-      commentCount
-      likeCount
-      profilePicture
-      comments {
-        id
-        ownerId
-        createdAt
-        username
-        body
-      }
-      likes {
-        id
-        createdAt
-        username
-      }
-    }
-  }
-`;
-
 export const DELETE_POST = gql`
   mutation DeletePost($postId: ID!) {
     deletePost(postId: $postId)
@@ -100,43 +73,6 @@ export const LIKE_POST = gql`
         profilePicture
       }
       likeCount
-    }
-  }
-`;
-
-export const GET_LIKE_COUNT = gql`
-  query GetPost($PostId2: ID!) {
-    getPost(postId: $PostId) {
-      likeCount
-    }
-  }
-`;
-
-export const GET_POST = gql`
-  query GetPost($postId: ID!) {
-    getPost(postId: $postId) {
-      id
-      ownerId
-      body
-      createdAt
-      username
-      profilePicture
-      comments {
-        id
-        ownerId
-        username
-        createdAt
-        body
-        profilePicture
-      }
-      likes {
-        id
-        createdAt
-        username
-        profilePicture
-      }
-      likeCount
-      commentCount
     }
   }
 `;

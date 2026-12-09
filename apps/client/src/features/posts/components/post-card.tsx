@@ -1,18 +1,20 @@
-import { Card } from "./ui/layout";
+import { Card } from "../../../components/ui/layout";
 import { Button as SdkButton } from "@ui-sdk/react/button";
 import moment from "moment";
 import { Link } from "react-router-dom";
 import { useContext } from "react";
-import { AuthContext } from "../context/auth";
-import { LikeButton } from "../atoms/LikeButton";
-import { DeleteButton } from "../atoms/DeleteButton";
-import { CommentButton } from "../atoms/CommentButton";
-import { DELETE_POST } from "../util/GraphQL";
-import { getPictureURL } from "../util/profilePictureDictionary";
-import Profile from "../pages/User";
-import { useDisplayProfile } from "../util/hooks";
+import { AuthContext } from "../../../context/auth";
+import { LikeButton } from "../../../atoms/LikeButton";
+import { DeleteButton } from "../../../atoms/DeleteButton";
+import { CommentButton } from "../../../atoms/CommentButton";
+import { DELETE_POST } from "../../../util/GraphQL";
+import { getPictureURL } from "../../../util/profilePictureDictionary";
+import Profile from "../../../pages/User";
+import { useDisplayProfile } from "../../../util/hooks";
 
-export default function Post({
+import type { FeedPost } from "../entities/read";
+
+export default function PostCard({
   post: {
     body,
     createdAt,
@@ -25,7 +27,7 @@ export default function Post({
     profilePicture,
   },
 }: {
-  post: any;
+  post: FeedPost;
 }) {
   const { user } = useContext(AuthContext);
   const { showProfile, setShowProfile } = useDisplayProfile(false);

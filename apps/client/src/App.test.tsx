@@ -5,8 +5,10 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import App from "./App";
 import "./i18n";
+import { FETCH_POSTS_QUERY } from "./features/posts/feed-service";
+import { GET_POST } from "./features/posts/detail-service";
 import {
-  DELETE_POST, FETCH_POSTS_QUERY, GET_POST, GET_USER_BY_ID_QUERY, GET_USER_QUERY,
+  DELETE_POST, GET_USER_BY_ID_QUERY, GET_USER_QUERY,
   LOGIN_USER, ME_QUERY,
 } from "./util/GraphQL";
 
@@ -194,5 +196,29 @@ describe("post and comment deletion", () => {
     expect(cache.readQuery({ query: FETCH_POSTS_QUERY })).toEqual({ getPosts: [] });
     expect(cache.readQuery({ query: GET_POST, variables: { postId: post.id } })).toEqual({ getPost: null });
     expect(cache.extract()[`Post:${post.id}`]).toBeUndefined();
+  });
+});
+
+describe("post reads through the public routes", () => {
+  it("loads the feed and opens a canonical post detail with the existing links", async () => {
+    const user = openApp("/", [
+      me(false),
+      { request: { query: FETCH_POSTS_QUERY }, result: { data: { getPosts: [null, post] } }, delay: 80 },
+      getPost(),
+    ]);
+    expect(screen.getByRole("heading", { name: "Loading posts" })).toBeInTheDocument();
+    expect(await screen.findByText(post.body)).toBeInTheDocument();
+    await user.click(document.querySelector<HTMLAnchorElement>(`a.meta[href="${postPath}"]`)!);
+    expect(await screen.findByText("An owned comment from before the rename")).toBeInTheDocument();
+    expect(window.location.pathname).toBe(postPath);
+    expect(screen.queryByRole("button", { name: "Delete post" })).not.toBeInTheDocument();
+  });
+
+  it("renders the original missing-post state for a failed detail read", async () => {
+    openApp(postPath, [
+      me(false),
+      { request: { query: GET_POST, variables: { postId: post.id } }, error: new Error("Not found") },
+    ]);
+    expect(await screen.findByRole("heading", { name: "Error! No post could be found." })).toBeInTheDocument();
   });
 });

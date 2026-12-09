@@ -5,7 +5,7 @@ import {
 } from "@ui-sdk/react/alert-dialog";
 import { useTranslation } from "react-i18next";
 import { ButtonIcon, Hint, buttonClass } from "../components/ui/controls";
-import { GET_POST } from "../util/GraphQL";
+import { GET_POST } from "../features/posts/detail-service";
 
 export function DeleteButton({
   user, ownerId, postId, commentId, onDeleted, mutation, basic = false,

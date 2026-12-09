@@ -8,8 +8,7 @@ import { describe, expect, it } from "vitest";
 import { AuthContext, type AuthUser } from "../context/auth";
 import schemaText from "../graphql/schema.graphql?raw";
 import "../i18n";
-import Home from "../pages/Home";
-import SinglePost from "../pages/SinglePost";
+import { FeedPage, PostPage } from "../features/posts";
 
 const schema = buildSchema(schemaText);
 const viewer: AuthUser = {
@@ -73,8 +72,8 @@ describe("post likes", () => {
         <AuthContext.Provider value={{ user: viewer, authLoading: false, login() {}, logout() {} }}>
           <MemoryRouter initialEntries={[route]}>
             <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/posts/:id" element={<SinglePost />} />
+              <Route path="/" element={<FeedPage />} />
+              <Route path="/posts/:id" element={<PostPage />} />
             </Routes>
           </MemoryRouter>
         </AuthContext.Provider>
