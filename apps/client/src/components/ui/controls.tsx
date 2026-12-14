@@ -1,6 +1,6 @@
 import { Button as TessellateButton } from "@tverderesi/tessellate/button";
 import { Input as TessellateInput, type InputProps as NativeInputProps } from "@tverderesi/tessellate/input";
-import { Textarea } from "@ui-sdk/react/textarea";
+import { Textarea, type TextareaProps as NativeTextareaProps } from "@tverderesi/tessellate/textarea";
 import { PopupSelect } from "@tverderesi/tessellate/popup-select";
 import { Tooltip } from "@tverderesi/tessellate/tooltip/sdk";
 import { Field as TessellateField } from "@tverderesi/tessellate/field";
@@ -90,13 +90,13 @@ function Input({ label, error, id, ...props }: InputProps) {
   );
 }
 
-function TextArea({ error, className, id, ...props }: Omit<ComponentProps<typeof Textarea>, "className"> & {
+function TextArea({ error, className, id, ...props }: Omit<NativeTextareaProps, "className"> & {
   error?: boolean;
   className?: string;
 }) {
   return (
     <TessellateField controlId={id} invalid={error} className={fieldClass(error, className)}
-      renderControl={(control) => <Textarea rows={3} {...control} {...props} />}
+      renderControl={(control) => <Textarea data-slot="textarea" rows={3} {...control} {...props} />}
     />
   );
 }
