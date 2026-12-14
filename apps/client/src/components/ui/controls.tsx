@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { useId, type ComponentProps, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { classes } from "@tverderesi/shared-ds/hiworld/layout";
+import { classes } from "@tverderesi/trellis/hiworld/layout";
 
 type Color = "red" | "blue" | "purple";
 type Icon = "heart" | "comment alternate" | "times" | "trash" | "close" | "edit";

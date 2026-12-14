@@ -1,4 +1,4 @@
-import { Card } from "@tverderesi/shared-ds/hiworld/layout";
+import { Card } from "@tverderesi/trellis/hiworld/layout";
 import { useTranslation } from "react-i18next";
 
 export default function Ad() {
