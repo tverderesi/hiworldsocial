@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { Card, Container, Grid } from "@tverderesi/trellis/hiworld/layout";
+import { Card, Container, Grid } from "@tverderesi/tessellate/hiworld/layout";
 import { useTranslation } from "react-i18next";
 import Ad from "../../../components/Ad";
 import NewPost from "../components/new-post";

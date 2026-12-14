@@ -1,4 +1,4 @@
-import { Image } from "@tverderesi/trellis/hiworld/layout";
+import { Image } from "@tverderesi/tessellate/hiworld/layout";
 import { getPictureURL } from "../../../util/profilePictureDictionary";
 
 import type { DetailPost } from "../entities/read";
