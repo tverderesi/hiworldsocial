@@ -3,24 +3,16 @@ import { Input as SdkInput } from "@ui-sdk/react/input";
 import { Textarea } from "@ui-sdk/react/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ui-sdk/react/select";
 import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
-import { useId, type ComponentProps, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
+import { type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { classes } from "@tverderesi/tessellate/hiworld/layout";
 
-type Color = "red" | "blue" | "purple";
-type Icon = "heart" | "comment alternate" | "times" | "trash" | "close" | "edit";
+import {
+  ButtonIcon, buttonClass, CountedButton, Field, FormRoot, InputField, TextAreaField,
+  type ButtonColor as Color, type ButtonGlyph as Icon,
+} from "@tverderesi/tessellate/hiworld/controls";
 
-export function buttonClass({ color, basic, primary, circular, size, icon, labelPosition, className }: {
-  color?: Color; basic?: boolean; primary?: boolean; circular?: boolean; size?: "mini" | "big";
-  icon?: Icon; labelPosition?: "left"; className?: string;
-}) {
-  return classes("ui", color, !!basic && "basic", !!primary && "primary", !!circular && "circular",
-    size, !!labelPosition && "labeled", !!icon && "icon", "button", className);
-}
-
-export function ButtonIcon({ name }: { name: Icon }) {
-  return <i aria-hidden="true" className={`${name} icon`} />;
-}
+export { ButtonIcon, buttonClass };
 
 type ButtonProps = Omit<ComponentProps<typeof SdkButton>, "className" | "children" | "color" | "render"> & {
   className?: string;
@@ -54,12 +46,7 @@ export function Button({
   );
   const trigger = tooltip ? <Hint text={tooltip} trigger={body} /> : body;
   if (count === undefined) return trigger;
-  return (
-    <div className="ui right labeled button">
-      {trigger}
-      <span className={classes("ui", color, "basic left pointing label")}>{count}</span>
-    </div>
-  );
+  return <CountedButton color={color} count={count}>{trigger}</CountedButton>;
 }
 
 export function Hint({ text, trigger }: { text: string; trigger: ReactElement }) {
@@ -77,35 +64,16 @@ export function Hint({ text, trigger }: { text: string; trigger: ReactElement })
 type InputProps = ComponentProps<typeof SdkInput> & { label: string; error?: boolean };
 
 function Input({ label, error, id, ...props }: InputProps) {
-  const generatedId = useId();
-  const inputId = id ?? generatedId;
-  return (
-    <div className={classes("field", !!error && "error")}>
-      <label htmlFor={inputId}>{label}</label>
-      <div className="ui input">
-        <SdkInput id={inputId} aria-invalid={error || undefined} {...props} />
-      </div>
-    </div>
-  );
+  return <InputField label={label} error={error} id={id}
+    renderInput={inputProps => <SdkInput {...inputProps} {...props} />} />;
 }
 
 function TextArea({ error, className, ...props }: Omit<ComponentProps<typeof Textarea>, "className"> & {
   error?: boolean;
   className?: string;
 }) {
-  return (
-    <div className={classes("field", !!error && "error", className)}>
-      <Textarea rows={3} aria-invalid={error || undefined} {...props} />
-    </div>
-  );
-}
-
-function FormRoot({ className, ...props }: ComponentPropsWithoutRef<"form">) {
-  return <form className={classes("ui form", className)} {...props} />;
-}
-
-function Field({ className, ...props }: ComponentPropsWithoutRef<"div">) {
-  return <div className={classes("field", className)} {...props} />;
+  return <TextAreaField error={error} className={className}
+    renderTextArea={textAreaProps => <Textarea {...textAreaProps} {...props} />} />;
 }
 
 export const Form = Object.assign(FormRoot, { Field, Input, TextArea });

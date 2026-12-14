@@ -33,3 +33,5 @@ This file applies only to `apps/client`. See the root `AGENTS.md` for workspace-
 
 - The client builds to Vite's `dist` output and is the workspace intended for frontend deployment.
 - If configuring Vercel for this app, point the project root at `apps/client` or use equivalent settings that run this workspace's build.
+
+Button and form markup comes from `@tverderesi/tessellate/hiworld/controls`. The local controls adapter owns UI SDK state, tooltip and select primitives, and React Router links.
