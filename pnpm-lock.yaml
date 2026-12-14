@@ -58,8 +58,8 @@ importers:
         specifier: ^14.6.13
         version: 14.6.13(@testing-library/dom@10.4.2)
       '@tverderesi/tessellate':
-        specifier: file:vendor/tverderesi-tessellate-0.5.0.tgz
-        version: file:apps/client/vendor/tverderesi-tessellate-0.5.0.tgz(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: file:vendor/tverderesi-tessellate-0.6.0.tgz
+        version: file:apps/client/vendor/tverderesi-tessellate-0.6.0.tgz(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/jest':
         specifier: ^30.0.0
         version: 30.0.0
@@ -2158,9 +2158,9 @@ packages:
     cpu: [arm64]
     os: [win32]
 
-  '@tverderesi/tessellate@file:apps/client/vendor/tverderesi-tessellate-0.5.0.tgz':
-    resolution: {integrity: sha512-mTV7GhNInV54+jEFy1Q0y+v9FaJCSC1Z4N7BXkGtitLVsyLB3dBvOBgGgYR5Y4wEFR9S8rkw0lZ7byTd/kUBDA==, tarball: file:apps/client/vendor/tverderesi-tessellate-0.5.0.tgz}
-    version: 0.5.0
+  '@tverderesi/tessellate@file:apps/client/vendor/tverderesi-tessellate-0.6.0.tgz':
+    resolution: {integrity: sha512-yp+wM9rkfOP+sRMyszGfFKHkSww8JogCM9UMPNNiwdzfXAhMGKk9XM1gVIaxbkZUxuPfRjMMGJIXSPJk61ppGg==, tarball: file:apps/client/vendor/tverderesi-tessellate-0.6.0.tgz}
+    version: 0.6.0
     engines: {node: '>=20.19.0'}
     peerDependencies:
       react: ^19.0.0
@@ -7076,7 +7076,7 @@ snapshots:
   '@turbo/windows-arm64@2.11.13':
     optional: true
 
-  '@tverderesi/tessellate@file:apps/client/vendor/tverderesi-tessellate-0.5.0.tgz(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tverderesi/tessellate@file:apps/client/vendor/tverderesi-tessellate-0.6.0.tgz(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@radix-ui/react-tooltip': 1.4.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
