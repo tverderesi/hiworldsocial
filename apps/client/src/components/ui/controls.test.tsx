@@ -36,6 +36,28 @@ describe("HiWorld UI SDK controls", () => {
     expect(submit).toHaveBeenCalledOnce();
   });
 
+  it("preserves Semantic markup, labels and described-by through Tessellate Field", () => {
+    render(
+      <Form>
+        <Form.Input id="reset-email" label="E-mail" aria-describedby="email-help" error type="email" />
+        <p id="email-help">Use your account address.</p>
+        <Form.TextArea id="message" aria-label="Message" error className="post-editor" />
+      </Form>,
+    );
+
+    const email = screen.getByRole("textbox", { name: "E-mail" });
+    expect(email).toHaveAttribute("id", "reset-email");
+    expect(email).toHaveAttribute("aria-invalid", "true");
+    expect(email).toHaveAccessibleDescription("Use your account address.");
+    expect(email.parentElement).toHaveClass("ui input", { exact: true });
+    expect(email.closest(".field")).toHaveClass("field error", { exact: true });
+    const message = screen.getByRole("textbox", { name: "Message" });
+    expect(message).toHaveAttribute("id", "message");
+    expect(message).toHaveAttribute("rows", "3");
+    expect(message).toHaveAttribute("aria-invalid", "true");
+    expect(message.parentElement).toHaveClass("field error post-editor", { exact: true });
+  });
+
   it("opens and dismisses the language picker from the keyboard", async () => {
     const user = userEvent.setup();
     render(

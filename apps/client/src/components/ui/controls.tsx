@@ -3,14 +3,15 @@ import { Input as SdkInput } from "@ui-sdk/react/input";
 import { Textarea } from "@ui-sdk/react/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ui-sdk/react/select";
 import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
-import { type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { Field as TessellateField } from "@tverderesi/tessellate/field";
+import { type ComponentProps, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { classes } from "./semantic-layout";
 
 import {
-  ButtonIcon, buttonClass, CountedButton, Field, FormRoot, InputField, TextAreaField,
+  ButtonIcon, buttonClass, CountedButton,
   type ButtonColor as Color, type ButtonGlyph as Icon,
-} from "@tverderesi/tessellate/hiworld/controls";
+} from "./semantic-button";
 
 export { ButtonIcon, buttonClass };
 
@@ -64,19 +65,39 @@ export function Hint({ text, trigger }: { text: string; trigger: ReactElement })
 type InputProps = ComponentProps<typeof SdkInput> & { label: string; error?: boolean };
 
 function Input({ label, error, id, ...props }: InputProps) {
-  return <InputField label={label} error={error} id={id}
-    renderInput={inputProps => <SdkInput {...inputProps} {...props} />} />;
+  return (
+    <TessellateField label={label} controlId={id} invalid={error} className={fieldClass(error)}
+      renderControl={(control) => (
+        <div className="ui input"><SdkInput {...control} {...props} /></div>
+      )}
+    />
+  );
 }
 
-function TextArea({ error, className, ...props }: Omit<ComponentProps<typeof Textarea>, "className"> & {
+function TextArea({ error, className, id, ...props }: Omit<ComponentProps<typeof Textarea>, "className"> & {
   error?: boolean;
   className?: string;
 }) {
-  return <TextAreaField error={error} className={className}
-    renderTextArea={textAreaProps => <Textarea {...textAreaProps} {...props} />} />;
+  return (
+    <TessellateField controlId={id} invalid={error} className={fieldClass(error, className)}
+      renderControl={(control) => <Textarea rows={3} {...control} {...props} />}
+    />
+  );
 }
 
-export const Form = Object.assign(FormRoot, { Field, Input, TextArea });
+function fieldClass(error?: boolean, className?: string) {
+  return classes("field", !!error && "error", className);
+}
+
+function FormRoot({ className, ...props }: ComponentPropsWithoutRef<"form">) {
+  return <form className={classes("ui form", className)} {...props} />;
+}
+
+function FormGroup({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+  return <div className={fieldClass(false, className)} {...props} />;
+}
+
+export const Form = Object.assign(FormRoot, { Field: FormGroup, Input, TextArea });
 
 export function LanguageSelect({ label, value, onChange, options, compact, name }: {
   label: string;
