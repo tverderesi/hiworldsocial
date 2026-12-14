@@ -6,7 +6,7 @@ import { ProfileProvider, useProfile } from "../store";
 import { AuthContext } from "../../../context/auth";
 import { getPictureURL } from "../../../util/profilePictureDictionary";
 import { Button, ButtonIcon, buttonClass } from "../../../components/ui/controls";
-import { Card, Image, Loader } from "@tverderesi/trellis/hiworld/layout";
+import { Card, Image, Loader } from "@tverderesi/tessellate/hiworld/layout";
 
 type ProfileDialogProps = {
   username?: string;

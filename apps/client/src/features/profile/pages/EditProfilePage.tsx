@@ -1,7 +1,7 @@
 import { Input as SdkInput } from "@ui-sdk/react/input";
 import { useContext } from "react";
 import { Form, Button, LanguageSelect } from "../../../components/ui/controls";
-import { Container, Grid, Loader } from "@tverderesi/trellis/hiworld/layout";
+import { Container, Grid, Loader } from "@tverderesi/tessellate/hiworld/layout";
 import { useTranslation } from "react-i18next";
 import { formatLegacyError } from "../../../locales/legacy-error-copy";
 import { Navigate, useNavigate } from "react-router-dom";
