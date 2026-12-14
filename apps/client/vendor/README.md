@@ -8,7 +8,8 @@ Update the pinned tarball and pnpm lock together when adopting a new Tessellate
 build. Verify a frozen install and the browser paths that use the changed UI.
 
 HiWorld consumes the neutral `@tverderesi/tessellate/field` contract for labeled
-inputs and accessible validity, plus the unstyled `@tverderesi/tessellate/button`
+fields and accessible validity, `@tverderesi/tessellate/input` for native inputs,
+and the unstyled `@tverderesi/tessellate/button`
 for ordinary buttons and router links. Plain-text tooltips and popup selects use
 the SDK-compatible Tessellate subpaths and HiWorld's existing SDK peers.
 Semantic styles, icons, counted labels, translation and selection state, and

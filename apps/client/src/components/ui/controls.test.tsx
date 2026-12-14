@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { Button, Form, LanguageSelect } from "./controls";
@@ -105,6 +106,33 @@ describe("HiWorld UI SDK controls", () => {
     expect(message).toHaveAttribute("rows", "3");
     expect(message).toHaveAttribute("aria-invalid", "true");
     expect(message.parentElement).toHaveClass("field error post-editor", { exact: true });
+  });
+
+  it("keeps a controlled labeled input keyboard-editable and submits its native name and value", async () => {
+    const user = userEvent.setup();
+    const submit = vi.fn();
+    function ControlledForm() {
+      const [value, setValue] = useState("");
+      return (
+        <Form onSubmit={(event) => {
+          event.preventDefault();
+          submit(new FormData(event.currentTarget).get("fixture-email"));
+        }}>
+          <Form.Input label="Fixture email" type="email" name="fixture-email" required
+            value={value} onChange={(event) => setValue(event.currentTarget.value)} />
+          <Button type="submit">Send</Button>
+        </Form>
+      );
+    }
+    render(<ControlledForm />);
+
+    const input = screen.getByRole("textbox", { name: "Fixture email" });
+    expect(input).toBeRequired();
+    await user.click(screen.getByText("Fixture email"));
+    expect(input).toHaveFocus();
+    await user.keyboard("fixture@example.test{Enter}");
+    expect(input).toHaveValue("fixture@example.test");
+    expect(submit).toHaveBeenCalledExactlyOnceWith("fixture@example.test");
   });
 
   it("opens and dismisses the language picker from the keyboard", async () => {

@@ -1,5 +1,5 @@
 import { Button as TessellateButton } from "@tverderesi/tessellate/button";
-import { Input as SdkInput } from "@ui-sdk/react/input";
+import { Input as TessellateInput, type InputProps as NativeInputProps } from "@tverderesi/tessellate/input";
 import { Textarea } from "@ui-sdk/react/textarea";
 import { PopupSelect } from "@tverderesi/tessellate/popup-select";
 import { Tooltip } from "@tverderesi/tessellate/tooltip/sdk";
@@ -78,13 +78,13 @@ export function Hint({ text, trigger }: { text: string; trigger: ReactElement })
   );
 }
 
-type InputProps = ComponentProps<typeof SdkInput> & { label: string; error?: boolean };
+type InputProps = NativeInputProps & { label: string; error?: boolean };
 
 function Input({ label, error, id, ...props }: InputProps) {
   return (
     <TessellateField label={label} controlId={id} invalid={error} className={fieldClass(error)}
       renderControl={(control) => (
-        <div className="ui input"><SdkInput {...control} {...props} /></div>
+        <div className="ui input"><TessellateInput data-slot="input" {...control} {...props} /></div>
       )}
     />
   );

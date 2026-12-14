@@ -1,4 +1,4 @@
-import { Input as SdkInput } from "@ui-sdk/react/input";
+import { Input } from "@tverderesi/tessellate/input";
 import { useContext } from "react";
 import { Form, Button, LanguageSelect } from "../../../components/ui/controls";
 import { Container, Grid, Loader } from "../../../components/ui/semantic-layout";
@@ -53,7 +53,7 @@ function EditProfileContent() {
       <Form onSubmit={onSubmit}>
         <Form.Field>
           <label htmlFor="profile-newUsername">{t("profileForm.newUsername")}</label>
-          <SdkInput id="profile-newUsername"
+          <Input data-slot="input" id="profile-newUsername"
             name="newUsername"
             placeholder={t("common.username")}
             value={values.newUsername}
@@ -63,7 +63,7 @@ function EditProfileContent() {
 
         <Form.Field>
           <label htmlFor="profile-email">{t("common.email")}</label>
-          <SdkInput id="profile-email"
+          <Input data-slot="input" id="profile-email"
             placeholder={t("common.email")}
             name="email"
             value={values.email}
@@ -72,7 +72,7 @@ function EditProfileContent() {
         </Form.Field>
         <Form.Field>
           <label htmlFor="profile-oldPassword">{t("profileForm.oldPassword")}</label>
-          <SdkInput id="profile-oldPassword"
+          <Input data-slot="input" id="profile-oldPassword"
             name="oldPassword"
             type="password"
             placeholder={t("common.password")}
@@ -82,7 +82,7 @@ function EditProfileContent() {
         </Form.Field>
         <Form.Field>
           <label htmlFor="profile-newPassword">{t("profileForm.newPassword")}</label>
-          <SdkInput id="profile-newPassword"
+          <Input data-slot="input" id="profile-newPassword"
             name="newPassword"
             type="password"
             placeholder={t("profileForm.newPassword")}
@@ -92,7 +92,7 @@ function EditProfileContent() {
         </Form.Field>
         <Form.Field>
           <label htmlFor="profile-confirmPassword">{t("profileForm.confirmNewPassword")}</label>
-          <SdkInput id="profile-confirmPassword"
+          <Input data-slot="input" id="profile-confirmPassword"
             type="password"
             placeholder={t("profileForm.confirmNewPassword")}
             name="confirmPassword"
