@@ -1,4 +1,4 @@
-import { Card } from "@tverderesi/tessellate/hiworld/layout";
+import { Card } from "./ui/semantic-layout";
 import { useTranslation } from "react-i18next";
 
 export default function Ad() {

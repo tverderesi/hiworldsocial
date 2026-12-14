@@ -1,5 +1,5 @@
 import { Button as SdkButton } from "@ui-sdk/react/button";
-import { Grid, GridColumn, Image } from "@tverderesi/tessellate/hiworld/layout";
+import { Grid, GridColumn, Image } from "../components/ui/semantic-layout";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getPictureURL } from "../util/profilePictureDictionary";

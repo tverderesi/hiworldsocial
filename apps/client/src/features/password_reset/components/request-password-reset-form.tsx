@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button, Form } from "../../../components/ui/controls";
-import { Message } from "@tverderesi/tessellate/hiworld/layout";
+import { Message } from "../../../components/ui/semantic-layout";
 import { usePasswordResetRequest } from "../store";
 
 export function RequestPasswordResetForm() {

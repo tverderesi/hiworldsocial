@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { classes } from "@tverderesi/tessellate/hiworld/layout";
+import { classes } from "./semantic-layout";
 
 import {
   ButtonIcon, buttonClass, CountedButton, Field, FormRoot, InputField, TextAreaField,

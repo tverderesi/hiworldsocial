@@ -1,4 +1,4 @@
-import { Image } from "@tverderesi/tessellate/hiworld/layout";
+import { Image } from "../../../components/ui/semantic-layout";
 import { getPictureURL } from "../../../util/profilePictureDictionary";
 
 import type { DetailPost } from "../entities/read";

@@ -20,7 +20,7 @@ This file applies only to `apps/client`. See the root `AGENTS.md` for workspace-
 - Apollo Client is configured in `src/ApolloProvider.tsx`; GraphQL documents, parsers, and read/write state live next to their feature under `src/features/`.
 - Authentication UI state is owned by `src/features/session` and exposed through the shared `src/context/auth.tsx` adapter and route gating through `src/util/AuthRoute.tsx`.
 - Interactive controls use UI SDK under `src/components/ui`; read `node_modules/@ui-sdk/react/docs/llms.txt` and the matching component docs before changing them. Keep SDK markup unstyled and preserve the existing visual theme in `src/App.css` and the legacy Semantic UI CSS stylesheet. Do not add Semantic UI React components or expose an agent bridge for authenticated actions without an explicit permission design.
-- Layout components are imported from `@tverderesi/tessellate/hiworld/layout`. Use the pinned Tessellate tarball in `vendor/`; keep Semantic UI CSS and HiWorld theme styles in the app. Do not recreate the compatibility wrappers locally.
+- Semantic UI compatibility components live in `src/components/ui/semantic-layout`. Keep the Semantic grid, layouts, and theme styles in the app. Use the pinned Tessellate tarball in `vendor/` for reusable component contracts.
 - Tests use Vitest with `jsdom`, `src/setupTests.ts`, and React Testing Library helpers under `src/test`.
 
 ## Environment
