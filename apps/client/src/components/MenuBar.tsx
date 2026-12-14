@@ -7,7 +7,7 @@ import Profile from "../pages/User";
 import { normalizeLanguage, SUPPORTED_LANGUAGES } from "../i18n";
 import { MenuAccountProvider, useMenuSession } from "../features/session/menu-store";
 import { LanguageSelect } from "./ui/controls";
-import { Image } from "@tverderesi/tessellate/hiworld/layout";
+import { Image } from "./ui/semantic-layout";
 
 export default function MenuBar() {
   return <MenuAccountProvider><MenuBarContent /></MenuAccountProvider>;

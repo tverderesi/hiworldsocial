@@ -1,4 +1,4 @@
-import { Card } from "@tverderesi/tessellate/hiworld/layout";
+import { Card } from "../../../components/ui/semantic-layout";
 import { Button as SdkButton } from "@ui-sdk/react/button";
 import moment from "moment";
 import { Link } from "react-router-dom";
