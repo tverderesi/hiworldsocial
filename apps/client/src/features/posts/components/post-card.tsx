@@ -1,5 +1,5 @@
 import { Card } from "../../../components/ui/semantic-layout";
-import { Button as SdkButton } from "@ui-sdk/react/button";
+import { Button as TessellateButton } from "@tverderesi/tessellate/button";
 import moment from "moment";
 import { Link } from "react-router-dom";
 import { useContext } from "react";
@@ -44,9 +44,9 @@ export default function PostCard({
         )}
         <Card.Content>
           {ownerId ? (
-            <SdkButton className="hiworld-post-avatar" aria-label={username} onClick={() => setShowProfile(true)}>
+            <TessellateButton unstyled className="hiworld-post-avatar" aria-label={username} onClick={() => setShowProfile(true)}>
               <img src={getPictureURL(profilePicture)} alt="" />
-            </SdkButton>
+            </TessellateButton>
           ) : (
             <span className="hiworld-post-avatar" style={{ cursor: "default" }}>
               <img src={getPictureURL(profilePicture)} alt="" />

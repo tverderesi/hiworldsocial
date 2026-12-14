@@ -1,4 +1,4 @@
-import { Button as SdkButton } from "@ui-sdk/react/button";
+import { Button as TessellateButton } from "@tverderesi/tessellate/button";
 import { Grid, GridColumn, Image } from "../components/ui/semantic-layout";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -49,7 +49,7 @@ export function ProfilePictureSelector({ value, onChange, update = false }: {
               tablet={2}
               mobile={4}
             >
-              <SdkButton className="hiworld-avatar-choice" aria-label={item.name}
+              <TessellateButton unstyled className="hiworld-avatar-choice" aria-label={item.name}
                 aria-pressed={value === item.name} onClick={() => onChange(item.name)}>
                 <Image
                   src={getPictureURL(item.name)}
@@ -75,7 +75,7 @@ export function ProfilePictureSelector({ value, onChange, update = false }: {
                     setLoadingPic(false);
                   }}
                 />
-              </SdkButton>
+              </TessellateButton>
               <h4
                 key={item.name}
                 style={{

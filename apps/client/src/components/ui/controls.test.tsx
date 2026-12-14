@@ -19,6 +19,52 @@ describe("HiWorld UI SDK controls", () => {
     expect(screen.getByText("3")).toBeInTheDocument();
   });
 
+  it("keeps slotted actions as real links without button-only attributes", async () => {
+    const user = userEvent.setup();
+    const activate = vi.fn((event) => event.preventDefault());
+    render(
+      <MemoryRouter>
+        <Button to="/posts/p1" count={0} icon="comment alternate" tooltip="Comment" onClick={activate} />
+      </MemoryRouter>,
+    );
+    const link = screen.getByRole("link", { name: "Comment" });
+    expect(link).toHaveAttribute("href", "/posts/p1");
+    expect(link).not.toHaveAttribute("type");
+    expect(link).not.toHaveAttribute("data-intent");
+    expect(link).toHaveClass("ui icon button", { exact: true });
+    expect(screen.getByText("0")).toBeVisible();
+    await user.tab();
+    expect(link).toHaveFocus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Comment");
+    await user.keyboard(" ");
+    expect(activate).not.toHaveBeenCalled();
+    await user.keyboard("{Enter}");
+    expect(activate).toHaveBeenCalledOnce();
+  });
+
+  it("does not allow disabled actions to fire or default buttons to submit", async () => {
+    const user = userEvent.setup();
+    const press = vi.fn();
+    const submit = vi.fn((event) => event.preventDefault());
+    render(
+      <Form onSubmit={submit}>
+        <Button onClick={press} disabled>Unavailable</Button>
+        <Button onClick={press}>Open</Button>
+        <Button type="submit">Save</Button>
+      </Form>,
+    );
+    await user.click(screen.getByRole("button", { name: "Unavailable" }));
+    expect(press).not.toHaveBeenCalled();
+    const open = screen.getByRole("button", { name: "Open" });
+    expect(open).toHaveAttribute("type", "button");
+    expect(open).not.toHaveAttribute("data-intent");
+    await user.click(open);
+    expect(press).toHaveBeenCalledOnce();
+    expect(submit).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(submit).toHaveBeenCalledOnce();
+  });
+
   it("keeps the textarea label and forwards native form submission", async () => {
     const user = userEvent.setup();
     const submit = vi.fn((event) => event.preventDefault());
