@@ -1,5 +1,5 @@
 import { Button, Form } from "../../../components/ui/controls";
-import { Card } from "../../../components/ui/layout";
+import { Card } from "@tverderesi/shared-ds/hiworld/layout";
 import { useTranslation } from 'react-i18next';
 
 import { useFeed } from "../store";

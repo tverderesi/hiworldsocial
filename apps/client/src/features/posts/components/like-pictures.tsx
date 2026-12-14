@@ -1,4 +1,4 @@
-import { Image } from "../../../components/ui/layout";
+import { Image } from "@tverderesi/shared-ds/hiworld/layout";
 import { getPictureURL } from "../../../util/profilePictureDictionary";
 
 import type { DetailPost } from "../entities/read";

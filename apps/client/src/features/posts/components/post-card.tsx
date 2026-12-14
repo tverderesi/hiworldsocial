@@ -1,4 +1,4 @@
-import { Card } from "../../../components/ui/layout";
+import { Card } from "@tverderesi/shared-ds/hiworld/layout";
 import { Button as SdkButton } from "@ui-sdk/react/button";
 import moment from "moment";
 import { Link } from "react-router-dom";
