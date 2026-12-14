@@ -3,7 +3,7 @@ import { Outlet, useNavigate, useParams } from "react-router-dom";
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import spinner from "../../../atoms/3-dots-bounce.svg";
-import { Grid, Container, Card } from "@tverderesi/shared-ds/hiworld/layout";
+import { Grid, Container, Card } from "@tverderesi/trellis/hiworld/layout";
 import { LikeButton } from "../components/like-button";
 import Comments from "../components/comments";
 import { PostProvider, usePost } from "../store";
