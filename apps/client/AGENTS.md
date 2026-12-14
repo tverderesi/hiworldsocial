@@ -34,4 +34,4 @@ This file applies only to `apps/client`. See the root `AGENTS.md` for workspace-
 - The client builds to Vite's `dist` output and is the workspace intended for frontend deployment.
 - If configuring Vercel for this app, point the project root at `apps/client` or use equivalent settings that run this workspace's build.
 
-The local controls adapter owns Semantic CSS, UI SDK state, tooltip and select primitives, and React Router links. It uses the neutral `@tverderesi/tessellate/field` contract for single-control form fields.
+The local controls adapter owns Semantic CSS, UI SDK tooltips/selects, and React Router links. It uses `@tverderesi/tessellate/field` for single-control fields and `@tverderesi/tessellate/button` in unstyled mode for native buttons and router links. Keep SDK-only interaction primitives (including dialog triggers) where their behavior is needed.

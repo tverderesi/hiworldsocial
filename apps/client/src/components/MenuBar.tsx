@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Button as SdkButton } from "@ui-sdk/react/button";
+import { Button as TessellateButton } from "@tverderesi/tessellate/button";
 import { getPictureURL } from "../util/profilePictureDictionary";
 import { useDisplayProfile } from "../util/hooks";
 import Profile from "../pages/User";
@@ -43,10 +43,10 @@ function MenuBarContent() {
         </div>
         {user ? (
           <>
-            <SdkButton className="item hiworld-profile-trigger" onClick={onClick} style={{ ...linkStyle, color: "#9627ba" }}>
+            <TessellateButton unstyled className="item hiworld-profile-trigger" onClick={onClick} style={{ ...linkStyle, color: "#9627ba" }}>
               <Image src={getPictureURL(user.profilePicture)} avatar inline style={{ marginRight: ".5rem", height: "30px", width: "auto" }} />
               {user.username}
-            </SdkButton>
+            </TessellateButton>
             <Link className="item" to="/login" style={linkStyle} onClick={() => { void signOut(); }}>
               {t("actions.logout")}
             </Link>

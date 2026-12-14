@@ -8,5 +8,6 @@ Update the pinned tarball and pnpm lock together when adopting a new Tessellate
 build. Verify a frozen install and the browser paths that use the changed UI.
 
 HiWorld consumes the neutral `@tverderesi/tessellate/field` contract for labeled
-inputs and accessible validity. Semantic styles and the UI SDK control adapters
-remain app-owned.
+inputs and accessible validity, plus the unstyled `@tverderesi/tessellate/button`
+for ordinary buttons and router links. Semantic styles, icons, counted labels,
+and SDK tooltips, selects and dialogs remain app-owned.
