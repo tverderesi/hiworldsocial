@@ -36,6 +36,9 @@ describe("HiWorld UI SDK controls", () => {
     await user.tab();
     expect(link).toHaveFocus();
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Comment");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
+    expect(link).toHaveFocus();
     await user.keyboard(" ");
     expect(activate).not.toHaveBeenCalled();
     await user.keyboard("{Enter}");
@@ -106,8 +109,9 @@ describe("HiWorld UI SDK controls", () => {
 
   it("opens and dismisses the language picker from the keyboard", async () => {
     const user = userEvent.setup();
+    const change = vi.fn();
     render(
-      <LanguageSelect label="Language" value="en" onChange={vi.fn()} options={[
+      <LanguageSelect label="Language" name="preferredLanguage" value="en" onChange={change} options={[
         { value: "en", text: "English" },
         { value: "pt", text: "Portuguese" },
       ]} />,
@@ -122,5 +126,10 @@ describe("HiWorld UI SDK controls", () => {
     await user.keyboard("{Escape}");
     expect(picker).toHaveAttribute("aria-expanded", "false");
     await waitFor(() => expect(picker).toHaveFocus());
+    expect(change).not.toHaveBeenCalled();
+    expect(picker).toHaveTextContent("English");
+    expect(document.querySelector('[name="preferredLanguage"]')).toHaveValue("en");
+    await user.keyboard("{ArrowDown}{End}{Enter}");
+    expect(change).toHaveBeenCalledExactlyOnceWith("pt");
   });
 });

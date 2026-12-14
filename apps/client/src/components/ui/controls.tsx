@@ -1,8 +1,8 @@
 import { Button as TessellateButton } from "@tverderesi/tessellate/button";
 import { Input as SdkInput } from "@ui-sdk/react/input";
 import { Textarea } from "@ui-sdk/react/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ui-sdk/react/select";
-import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
+import { PopupSelect } from "@tverderesi/tessellate/popup-select";
+import { Tooltip } from "@tverderesi/tessellate/tooltip/sdk";
 import { Field as TessellateField } from "@tverderesi/tessellate/field";
 import { type ComponentProps, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -72,12 +72,8 @@ export function Button({
 
 export function Hint({ text, trigger }: { text: string; trigger: ReactElement }) {
   return (
-    <Tooltip>
-      <TooltipTrigger render={trigger} />
-      <TooltipContent className="hiworld-tooltip" side="top">
-        <TooltipArrow className="hiworld-tooltip-arrow" />
-        {text}
-      </TooltipContent>
+    <Tooltip text={text} className="hiworld-tooltip" side="top" arrow={{ className: "hiworld-tooltip-arrow" }}>
+      {trigger}
     </Tooltip>
   );
 }
@@ -128,15 +124,15 @@ export function LanguageSelect({ label, value, onChange, options, compact, name 
   name?: string;
 }) {
   return (
-    <Select value={value} onValueChange={(next) => { if (next !== null) onChange(next); }}
-      items={options.map(({ value, text }) => ({ value, label: text }))} name={name}>
-      <SelectTrigger aria-label={label} className={classes("ui selection dropdown hiworld-language-trigger", !!compact && "compact")}>
-        <i className="dropdown icon" aria-hidden="true" />
-        <SelectValue className="text" />
-      </SelectTrigger>
-      <SelectContent className="hiworld-language-options" align="start">
-        {options.map(({ value, text }) => <SelectItem className="hiworld-language-option" key={value} value={value}>{text}</SelectItem>)}
-      </SelectContent>
-    </Select>
+    <PopupSelect label={label} value={value} onValueChange={onChange}
+      options={options.map(({ value, text }) => ({ value, label: text }))} name={name}
+      indicator={<i className="dropdown icon" aria-hidden="true" />}
+      classes={{
+        trigger: classes("ui selection dropdown hiworld-language-trigger", !!compact && "compact"),
+        value: "text",
+        content: "hiworld-language-options",
+        option: "hiworld-language-option",
+      }}
+    />
   );
 }
