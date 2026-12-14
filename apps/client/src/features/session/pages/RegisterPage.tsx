@@ -1,5 +1,5 @@
 import { Button, Form } from "../../../components/ui/controls";
-import { Grid } from "../../../components/ui/layout";
+import { Grid } from "@tverderesi/shared-ds/hiworld/layout";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
