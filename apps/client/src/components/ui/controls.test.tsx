@@ -74,14 +74,15 @@ describe("HiWorld UI SDK controls", () => {
     const submit = vi.fn((event) => event.preventDefault());
     render(
       <Form onSubmit={submit}>
-        <Form.TextArea aria-label="Message" name="body" maxLength={4} />
+        <Form.TextArea aria-label="Message" name="body" maxLength={5} />
         <Button type="submit" color="purple">Send</Button>
       </Form>,
     );
 
     const field = screen.getByRole("textbox", { name: "Message" });
-    await user.type(field, "Hello");
-    expect(field).toHaveValue("Hell");
+    await user.type(field, "Hi{Enter}all");
+    expect(field).toHaveValue("Hi\nal");
+    expect(submit).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Send" }));
     expect(submit).toHaveBeenCalledOnce();
   });
