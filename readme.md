@@ -79,6 +79,11 @@ pnpm dev
 
 5. Open the application in your web browser at `http://localhost:3000`.
 
+## Verification (PStack)
+
+See the [HiWorld verification contract](docs/pstack.md) for feature boundaries,
+fixture journeys, CI gates and the distinction between local and deployed evidence.
+
 ## Workspace Commands
 
 Run all apps:
