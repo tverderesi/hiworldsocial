@@ -3,6 +3,7 @@ import type { Server } from "node:http";
 import jwt from "jsonwebtoken";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import User from "./models/User";
+import Post from "./models/Post";
 import { createApolloApp } from "./server";
 
 describe("GraphQL HTTP transport", () => {
@@ -77,6 +78,102 @@ describe("GraphQL HTTP transport", () => {
       expect(findById).toHaveBeenCalledWith(account.id);
     } finally {
       findById.mockRestore();
+    }
+  });
+
+  it("preserves post and comment ownership at the real HTTP boundary", async () => {
+    const ownerId = "507f1f77bcf86cd799439011";
+    const foreignId = "507f1f77bcf86cd799439022";
+    const postId = "507f1f77bcf86cd799439033";
+    const ownCommentId = "507f1f77bcf86cd799439044";
+    const legacyCommentId = "507f1f77bcf86cd799439055";
+    let available = true;
+    const save = vi.fn().mockResolvedValue(undefined);
+    const remove = vi.fn(async () => { available = false; });
+    const post = {
+      id: postId,
+      user: ownerId,
+      body: "Synthetic public post",
+      comments: [
+        { id: ownCommentId, user: ownerId, username: "fixture" },
+        { id: legacyCommentId, username: "fixture" },
+      ],
+      save,
+      deleteOne: remove,
+    };
+    const find = vi.spyOn(Post, "findById").mockImplementation(
+      () => Promise.resolve(available ? post : null) as unknown as ReturnType<typeof Post.findById>,
+    );
+    const tokenFor = (id: string, exp: number) =>
+      jwt.sign({ id, username: "fixture", profilePicture: "ade", exp }, "local-http-test-secret");
+    const future = Math.floor(Date.now() / 1000) + 3600;
+    const owner = tokenFor(ownerId, future);
+    const foreign = tokenFor(foreignId, future);
+    const expired = tokenFor(ownerId, 1);
+
+    async function request(query: string, variables: Record<string, string>, token?: string) {
+      const response = await fetch(`${baseUrl}/graphql`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ query, variables }),
+      });
+      return { status: response.status, body: await response.json() };
+    }
+    const detail = "query Detail($postId: ID!) { getPost(postId: $postId) { id ownerId comments { id ownerId } } }";
+    const deletePost = "mutation Remove($postId: ID!) { deletePost(postId: $postId) }";
+    const deleteComment = "mutation Remove($postId: String!, $commentId: String!) { deleteComment(postId: $postId, commentId: $commentId) { comments { id ownerId } } }";
+    const originalComments = [
+      { id: ownCommentId, ownerId },
+      { id: legacyCommentId, ownerId: null },
+    ];
+    try {
+      expect(await request(detail, { postId })).toEqual({
+        status: 200,
+        body: { data: { getPost: { id: postId, ownerId, comments: originalComments } } },
+      });
+      find.mockClear();
+      for (const token of [undefined, expired, "invalid.fixture.token"]) {
+        expect(await request(deletePost, { postId }, token)).toMatchObject({
+          status: 401, body: { data: null, errors: [{ extensions: { code: "UNAUTHENTICATED" } }] },
+        });
+      }
+      expect(find).not.toHaveBeenCalled();
+      // The foreign actor deliberately shares the display username, but not the stable ID.
+      expect(await request(deletePost, { postId }, foreign)).toMatchObject({
+        status: 403, body: { errors: [{ extensions: { code: "FORBIDDEN" } }] },
+      });
+      expect(await request(deleteComment, { postId, commentId: ownCommentId }, foreign)).toMatchObject({
+        status: 403, body: { errors: [{ extensions: { code: "FORBIDDEN" } }] },
+      });
+      expect(await request(deleteComment, { postId, commentId: legacyCommentId }, owner)).toMatchObject({
+        status: 403, body: { errors: [{ extensions: { code: "FORBIDDEN" } }] },
+      });
+      expect(save).not.toHaveBeenCalled();
+      expect(remove).not.toHaveBeenCalled();
+      expect((await request(detail, { postId })).body.data.getPost.comments).toEqual(originalComments);
+
+      expect(await request(deleteComment, { postId, commentId: ownCommentId }, owner)).toEqual({
+        status: 200,
+        body: { data: { deleteComment: { comments: [originalComments[1]] } } },
+      });
+      expect(save).toHaveBeenCalledTimes(1);
+      expect((await request(detail, { postId })).body.data.getPost.comments).toEqual([originalComments[1]]);
+      expect(await request(deletePost, { postId }, owner)).toEqual({
+        status: 200, body: { data: { deletePost: "Post deleted successfully." } },
+      });
+      expect(remove).toHaveBeenCalledTimes(1);
+      expect(await request(detail, { postId })).toMatchObject({
+        status: 200, body: { data: { getPost: null }, errors: [{ message: "Post not found." }] },
+      });
+      expect(await request(deletePost, { postId }, owner)).toMatchObject({
+        status: 200, body: { data: null, errors: [{ extensions: { code: "BAD_USER_INPUT" } }] },
+      });
+      expect(remove).toHaveBeenCalledTimes(1);
+    } finally {
+      find.mockRestore();
     }
   });
 

@@ -38,7 +38,7 @@ This file applies only to `apps/server`. See the root `AGENTS.md` for workspace-
 - `SECRET_KEY` is required before creating the Apollo server.
 - Email and password-reset settings are documented in `.env.example`, including `PASSWORD_RESET_URL_BASE`, `EMAIL_TRANSPORT`, SMTP settings, and Resend settings.
 - CORS allowed origins are defined in `server.ts` from `CLIENT_URL`, `APP_URL`, and local/production defaults.
-- Auth token helpers in `lib/auth.ts` support Bearer tokens and the `session` cookie; cookie setting and clearing require `GraphQLContext.res`.
+- Auth token helpers in `lib/auth.ts` accept Bearer tokens from the Authorization header. The client stores the token locally and does not send cookies; logout acknowledges locally cleared credentials rather than revoking a server session.
 
 ## Tests
 
